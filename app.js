@@ -151,9 +151,11 @@ function animateScroll(now,dt){
 }
 function openRose(t,p){
  const opened=reduced?1:smooth((t-.08)/4.2+p*2)
- const progress=scrub?held:resumeAt?mix(held,1,smooth((time()-resumeAt)/1.8)):opened
+ const retorno=resumeAt?smooth((time()-resumeAt)/1.8):1
+ const progress=scrub?held:mix(held,opened,retorno)
+ if(!scrub&&retorno===1)resumeAt=0
  lastFrame=progress
- rosa(progress,passoRosa)
+ rosa(progress,passoRosa,t,reduced?.5:moveX,reduced?.5:moveY)
 }
 const pigments=catalogo.map(item=>item.fundo.match(/\w\w/g).map(x=>parseInt(x,16)))
 function paintText(t,p,show){
@@ -363,7 +365,7 @@ window.addEventListener('pointermove',e=>{
  document.body.classList.toggle('custom',custom)
  pointer.style.display=custom?'block':'none'
  if(custom)atualizarPonteiro(time())
- pointer.style.backgroundImage='url(rose/'+(hover?52:26)+'.webp)'
+ pointer.classList.toggle('sobre-controle',hover)
 })
 document.addEventListener('pointerdown',e=>{
  if(reduced||e.target.matches('textarea,input'))return
