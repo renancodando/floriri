@@ -5,18 +5,8 @@ const clamp=x=>Math.max(0,Math.min(1,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 const wrap=x=>(x%catalogo.length+catalogo.length)%catalogo.length
 const distancia=x=>wrap(x+catalogo.length/2)-catalogo.length/2
-const frames=[]
-function loadRose(i){
- const img=new Image()
- img.src='rose/'+i+'.webp'
- frames[i]=img
-}
-loadRose(0)
-loadRose(60)
-const step=innerWidth<761?2:1
-if(!reduced){
- for(let j=step;j<60;j+=step)loadRose(j)
-}
+const economia=navigator.connection?.saveData||navigator.hardwareConcurrency<=3
+let passoRosa=economia?4:innerWidth<761?2:1
 let scrub=null
 let resumeAt=0
 let held=1
@@ -24,7 +14,7 @@ const bloom=$('#bloom')
 bloom.onpointerdown=e=>{
  if(reduced)return
  bloom.setPointerCapture(e.pointerId)
- scrub={x:e.clientX,initial:Math.max(0,lastFrame)*step/60}
+ scrub={x:e.clientX,initial:Math.max(0,lastFrame)}
  held=scrub.initial
  bloom.classList.add('held')
 }
@@ -36,7 +26,8 @@ bloom.onlostpointercapture=()=>{
  resumeAt=time()+.5
  bloom.classList.remove('held')
 }
-const ctx=$('#bloom').getContext('2d'),air=$('#air').getContext('2d')
+const rosa=criarRosa(bloom)
+const air=$('#air').getContext('2d')
 const pointer=$('#pointer'),dialog=$('dialog'),inside=$('#inside')
 let mx=.5,my=.5,moveX=.5,moveY=.5,hover=false,lastFrame=-1
 let position=0,target=0,drag=null,moved=false,current=-1
@@ -72,7 +63,7 @@ engrave($('#engraving'))
 const paper=$('#paper')
 const orbit=$$('#orbit button')
 const dots=$$('#compass button')
-const heroLines=$$('#hero small, #hero h1 span, #hero .pill')
+const heroLines=$$('#hero small, #hero h1 span, #atalhos')
 const storyLines=$$('#story section > *')
 const shopUI=$$('.shopbar,#prev,#next,#compass,#dragHint')
 const hero=$('#hero'),story=$('#story'),shop=$('#shop')
@@ -159,21 +150,8 @@ function animateAir(t,p,sourceX,sourceY){
 function openRose(t,p){
  const opened=reduced?1:smooth((t-.08)/4.2+p*2)
  const progress=scrub?held:resumeAt?mix(held,1,smooth((time()-resumeAt)/1.8)):opened
- const fraction=60*progress/step
- const base=Math.floor(fraction)*step
- const next=Math.min(base+step,60)
- const blend=fraction%1
- if((lastFrame!==fraction||lastFrame<0)&&frames[base].naturalWidth&&frames[next].naturalWidth){
-  ctx.clearRect(0,0,820,820)
-  ctx.drawImage(frames[base],0,0)
-  if(blend>.001){
-   ctx.globalAlpha=blend
-   ctx.drawImage(frames[next],0,0)
-   ctx.globalAlpha=1
-  }
-  lastFrame=fraction
-  bloom.classList.add('ready')
- }
+ lastFrame=progress
+ rosa(progress,passoRosa)
 }
 const pigments=catalogo.map(item=>item.fundo.match(/\w\w/g).map(x=>parseInt(x,16)))
 function paintText(t,p,show){
@@ -210,7 +188,7 @@ function paintText(t,p,show){
 function paintScene(t,p,arrival,unfold){
  const flight=between(p,.015,.37)
  const dissolve=between(p,.20,.37)
- const sway=reduced?0:Math.sin(t*.85)
+ const sway=reduced?0:.62*Math.sin(t*.76)+.29*Math.sin(t*1.31+2.8)+.19*Math.sin(t*.43)
  const heroX=mobile?.565:.702
  const heroY=mobile?.735:.555
  const sceneX=mobile?.5:.264
@@ -222,7 +200,7 @@ function paintScene(t,p,arrival,unfold){
  if(dissolve<1){
   openRose(t,p)
   const scale=.965+.125*s-.765*dissolve
-  bloom.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+(sway*1.5-14*s)+'deg) scale('+scale+')'
+  bloom.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+(sway*1.5-14*s+(moveX-.5)*3)+'deg) scale('+scale+')'
  }
  setVisible(bloom,1-dissolve)
  bloom.style.pointerEvents=p>.17?'none':'auto'
@@ -316,7 +294,7 @@ function tick(){
  moveY=mix(moveY,my,ease)
  pointer.classList.toggle('dragging',!!drag&&moved)
  const p=animateScroll(now,dt)
- if(!dialog.open&&(!shop.classList.contains('listing')||scrollY<length-2)){
+ if(!filme.open&&!dialog.open&&(!shop.classList.contains('listing')||scrollY<length-2)){
   moveOrbit(dt)
   const listing=shop.classList.contains('listing')
   const show=between(p,.784,.958)
@@ -340,7 +318,7 @@ window.addEventListener('pointermove',e=>{
  mx=e.clientX/innerWidth
  my=e.clientY/innerHeight
  hover=!!e.target.closest('button,a')
- const custom=!reduced&&!e.target.matches('input,textarea')
+ const custom=!filme.open&&!reduced&&!e.target.matches('input,textarea')
  document.body.classList.toggle('custom',custom)
  pointer.style.display=custom?'block':'none'
  pointer.style.backgroundImage='url(rose/'+(hover?52:26)+'.webp)'
@@ -379,7 +357,7 @@ function release(){
 window.addEventListener('blur',release)
 document.documentElement.addEventListener('pointerleave',()=>pointer.style.display='none')
 document.addEventListener('keydown',e=>{
- if(dialog.open||$('#theatre').hidden||shop.inert)return
+ if(filme.open||dialog.open||$('#theatre').hidden||shop.inert)return
  if(e.key==='ArrowLeft')target--
  if(e.key==='ArrowRight')target++
 })

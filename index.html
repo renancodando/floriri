@@ -5,14 +5,20 @@
 <meta name="author" content="RNCWEB">
 <meta name="description" content="Buquês artesanais em São Paulo com dedicatória personalizada, entrega ou retirada no ateliê Dália.">
 <title>Dália • Ateliê floral de São Paulo</title>
+<link rel="preload" href="regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="rose/61.webp">
 <link rel="preload" as="image" href="rose/0.webp">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="midia.css">
 <header>
 <nav><button data-page="1">O ateliê</button><button data-page="2">Buquês</button></nav>
 <button class="brand" data-page="0">Dália</button>
+<div id="acoesSom">
+<button id="som" aria-label="Som da Dália" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><strong>Som</strong></button>
 <button id="basket">Sacola <span>0</span></button>
+</div>
 <i id="progress"></i>
 </header>
 <main>
@@ -28,7 +34,10 @@
 <section id="hero">
 <small>ATELIÊ FLORAL <i></i> SÃO PAULO</small>
 <h1><span>Flores que</span><span><em>falam</em> por</span><span>você.</span></h1>
+<div id="atalhos">
 <button class="pill" data-page="2">Escolher um buquê <b>→</b></button>
+<button id="assistir" aria-haspopup="dialog">Ver filme</button>
+</div>
 </section>
 <button id="scroll" data-page="1"><span>↓</span> ROLE PARA FLORESCER</button>
 <div id="story">
@@ -57,8 +66,16 @@
 </main>
 <canvas id="silkFront"></canvas>
 <dialog><button id="close" aria-label="Fechar">×</button><div id="inside"></div></dialog>
+<dialog id="filme" aria-label="Filme Dália">
+<div class="row"><small>DÁLIA · RNCWEB</small><button aria-label="Fechar filme">×</button></div>
+<video controls playsinline preload="none" aria-label="Dália, para quem você floresce? Filme com trilha instrumental." src="Dalia-Para-quem-voce-floresce.mp4"></video>
+</dialog>
+<audio id="trilha" loop preload="none" src="dalia.m4a"></audio>
+<div id="avisoSom" role="status"></div>
 <div id="pointer"></div>
+<script src="midia.js"></script>
 <script src="catalogo.js"></script>
+<script src="rosa.js"></script>
 <script src="silk.js"></script>
 <script src="app.js"></script>
 <script src="sacola.js"></script>

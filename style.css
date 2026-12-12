@@ -1,5 +1,5 @@
-@font-face{font-family:Moda;src:url(regular.ttf)}
-@font-face{font-family:Moda;src:url(italic.ttf);font-style:italic}
+@font-face{font-family:Moda;src:url(regular.woff2);font-display:swap}
+@font-face{font-family:Moda;src:url(italic.woff2);font-display:swap;font-style:italic}
 *{box-sizing:border-box}
 :root{--ink:#370e1d;--cream:#fff5e6;--rose:#ffaca9;--line:#54122a33;--head:clamp(68px,10vh,95px)}
 body{margin:0;color:var(--cream);background:#210711;font:16px Arial,sans-serif}
@@ -90,8 +90,8 @@ textarea{min-height:74px}
 .cart .row{gap:12px;border-bottom:1px solid var(--line);padding-bottom:9px}
 .cart button:not(.pill){padding:8px}
 #summary{white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
-#pointer{pointer-events:none;position:fixed;width:54px;height:54px;background:url(rose/28.webp) center/contain;top:0;left:0;z-index:20;display:none;filter:drop-shadow(0 3px 3px #420e1977);transform-origin:25% 25%;translate:-18px -14px}
-#pointer:before{content:'';position:absolute;top:12px;left:16px;width:5px;height:5px;background:white;box-shadow:0 0 2px black;border-radius:50%}
+#pointer{pointer-events:none;position:fixed;width:39px;height:39px;background:url(rose/28.webp) center/contain;top:0;left:0;z-index:20;display:none;filter:drop-shadow(0 3px 3px #420e1977);transform-origin:25% 25%;translate:-11px -9px}
+#pointer:before{content:'';position:absolute;top:7px;left:9px;width:5px;height:5px;background:white;box-shadow:0 0 2px black;border-radius:50%}
 @media(pointer:fine){body.custom,body.custom *{cursor:none}body.custom textarea,body.custom input{cursor:text}}
 @media(max-width:760px){
 header{font-size:13px}nav{gap:12px}.brand{font-size:32px}
