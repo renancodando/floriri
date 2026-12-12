@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="midia.css">
+<link rel="stylesheet" href="guia.css">
 <header>
 <nav><button data-page="1">O ateliê</button><button data-page="2">Buquês</button></nav>
 <button class="brand" data-page="0">Dália</button>
@@ -47,7 +48,10 @@
 <h2>Da nossa mesa<br> <em>às suas mãos.</em></h2>
 <p>Somos um ateliê floral em São Paulo. Todas as manhãs, escolhemos as flores da estação e combinamos cores, alturas e texturas à mão.</p>
 <p>Uma fita de cetim e um cartão com as suas palavras dão o toque final.</p>
+<div id="convites">
 <button data-page="2" class="pill">Conhecer a coleção <b>↓</b></button>
+<button class="pill" id="saiba" aria-haspopup="dialog">Saiba mais <b>+</b></button>
+</div>
 </section>
 </div>
 </div>
@@ -72,6 +76,25 @@
 </dialog>
 <audio id="trilha" loop preload="none" src="dalia.m4a"></audio>
 <div id="avisoSom" role="status"></div>
+<dialog id="guia" aria-labelledby="tituloGuia">
+<div class="topo"><button id="voltar">← Voltar ao ateliê</button><i>Dália</i></div>
+<article>
+<figure id="arranjo">
+<div id="hastes"></div><div id="flores"></div><div id="laco"></div>
+<figcaption>Arraste para abrir o buquê</figcaption>
+</figure>
+<section class="conteudo">
+<small>GUIA DE TAMANHOS</small>
+<h2 id="tituloGuia">A medida <br><em>do gesto.</em></h2>
+<p>Compare as proporções do Carmim. A altura e a abertura variam com as flores da estação.</p>
+<div id="medidas">
+<output for="medida" id="descricaoMedida"></output>
+<input type="range" min="0" max="2" step=".01" value="1" id="medida" aria-label="Tamanho do buquê">
+<div id="marcas"><button>P</button><button>M</button><button>G</button></div>
+</div>
+<p id="ocasiao"></p>
+<button class="pill" id="personalizarGuia"><span></span><b>→</b></button>
+</section></article></dialog>
 <div id="pointer"></div>
 <script src="midia.js"></script>
 <script src="catalogo.js"></script>
@@ -79,4 +102,5 @@
 <script src="silk.js"></script>
 <script src="app.js"></script>
 <script src="sacola.js"></script>
+<script src="guia.js"></script>
 </html>

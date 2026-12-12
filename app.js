@@ -294,7 +294,7 @@ function tick(){
  moveY=mix(moveY,my,ease)
  pointer.classList.toggle('dragging',!!drag&&moved)
  const p=animateScroll(now,dt)
- if(!filme.open&&!dialog.open&&(!shop.classList.contains('listing')||scrollY<length-2)){
+ if(!filme.open&&!document.querySelector("#guia").open&&!dialog.open&&(!shop.classList.contains('listing')||scrollY<length-2)){
   moveOrbit(dt)
   const listing=shop.classList.contains('listing')
   const show=between(p,.784,.958)
@@ -318,7 +318,7 @@ window.addEventListener('pointermove',e=>{
  mx=e.clientX/innerWidth
  my=e.clientY/innerHeight
  hover=!!e.target.closest('button,a')
- const custom=!filme.open&&!reduced&&!e.target.matches('input,textarea')
+ const custom=!document.querySelector('#guia').open&&!filme.open&&!reduced&&!e.target.matches('input,textarea')
  document.body.classList.toggle('custom',custom)
  pointer.style.display=custom?'block':'none'
  pointer.style.backgroundImage='url(rose/'+(hover?52:26)+'.webp)'
@@ -357,7 +357,7 @@ function release(){
 window.addEventListener('blur',release)
 document.documentElement.addEventListener('pointerleave',()=>pointer.style.display='none')
 document.addEventListener('keydown',e=>{
- if(filme.open||dialog.open||$('#theatre').hidden||shop.inert)return
+ if(document.querySelector("#guia").open||filme.open||dialog.open||$('#theatre').hidden||shop.inert)return
  if(e.key==='ArrowLeft')target--
  if(e.key==='ArrowRight')target++
 })

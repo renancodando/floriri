@@ -60,11 +60,11 @@ dialog.onclose=()=>document.body.append(pointer)
 dialog.onclick=e=>{if(e.target===dialog)closePanel()}
 const sizes=loja.tamanhos
 let sourceBounds=null
-function detail(i){
+function detail(i,tamanhoInicial=1){
  const source=shop.classList.contains('listing')?$('#grid button[data-i="'+i+'"] .product'):orbit[i]
  if(source&&!reduced)sourceBounds=source.getBoundingClientRect()
  const item=catalogo[i]
- let size=1
+ let size=tamanhoInicial
  const papers=loja.papeis
  const colors=loja.cores
  let paper=0

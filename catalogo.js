@@ -2,11 +2,14 @@
 const loja = {
   whatsapp: '5528992745086',
   frete: 20,
+  modeloGuia:'carmim',
+  hastes: [8,12,18],
+  alturas: [25,35,45],
   tamanhos: ['P','M','G'],
   papeis: ['Marfim','Rosa','Lavanda'],
   cores: ['#fff8ea','#ffcfce','#e6d9ff']
 }
-const opcoesPadrao = ['8 hastes · 25 cm','12 hastes · 35 cm','18 hastes · 45 cm']
+const opcoesPadrao = loja.hastes.map((n,i)=>n+' hastes · '+loja.alturas[i]+' cm')
 const catalogo = [
   {id: 'carmim',nome:'Carmim', flores:'Rosas vermelhas e amaranto', categoria:'Românticos', fundo:'#f2ced0', cor:'#9e1835', precos:[179,219,279]},
   {id: 'pessego',nome:'Pêssego', flores:'Peônias e ranúnculos', categoria:'Delicados', fundo:'#ffe0c8', cor:'#f0925d', precos:[199,239,299]},
