@@ -313,7 +313,7 @@ function tick(){
  moveX=mix(moveX,mx,ease)
  moveY=mix(moveY,my,ease)
  pointer.classList.toggle('dragging',!!drag&&moved)
- if(filme.open||painelGuia.open||dialog.open)return
+ if(painelGuia.open||dialog.open)return
  const p=animateScroll(now,dt)
  if(!shop.classList.contains('listing')||scrollY<length-2||autoScroll){
   moveOrbit(dt)
@@ -340,7 +340,7 @@ document.addEventListener('visibilitychange',()=>{
   release()
  }else requisitar()
 })
-for(const painel of [dialog,filme,painelGuia])painel.addEventListener('close',requisitar)
+for(const painel of [dialog,painelGuia])painel.addEventListener('close',requisitar)
 preferenciaMovimento.addEventListener('change',()=>{
  reduced=preferenciaMovimento.matches
  if(!reduced&&!desenharCena)desenharCena=prepararCamadas()
@@ -359,7 +359,7 @@ window.addEventListener('pointermove',e=>{
  mx=e.clientX/innerWidth
  my=e.clientY/innerHeight
  hover=!!e.target.closest('button,a')
- const custom=!painelGuia.open&&!filme.open&&!reduced&&!e.target.matches('input,textarea')
+ const custom=!painelGuia.open&&!reduced&&!e.target.matches('input,textarea')
  document.body.classList.toggle('custom',custom)
  pointer.style.display=custom?'block':'none'
  if(custom)atualizarPonteiro(time())
@@ -402,7 +402,7 @@ document.documentElement.addEventListener('pointerleave',()=>pointer.style.displ
 document.addEventListener('click',requisitar)
 document.addEventListener('keydown',e=>{
  requisitar()
- if(painelGuia.open||filme.open||dialog.open||$('#theatre').hidden||shop.inert)return
+ if(painelGuia.open||dialog.open||$('#theatre').hidden||shop.inert)return
  if(e.key==='ArrowLeft')target--
  if(e.key==='ArrowRight')target++
 })

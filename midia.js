@@ -1,57 +1,25 @@
-// RNCWEB · A faixa é a mesma gravação do filme.
 const trilha = document.querySelector('#trilha')
-const som = document.querySelector('#som')
-const filme = document.querySelector('#filme')
-const video = filme.querySelector('video')
-const aviso = document.querySelector('#avisoSom')
-let continuarMusica = false
-let musicaAtiva = false
+const gestosMusica = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']
+let musicaIniciada = false
 
-function atualizarSom() {
-  const tocando = !trilha.paused
-  som.setAttribute('aria-pressed', tocando)
-  som.title = tocando ? 'Pausar trilha' : 'Ouvir trilha'
-}
-
-async function ouvir() {
-  aviso.textContent = ''
-  try {
-    await trilha.play()
-  } catch (erro) {
-    if (erro.name !== 'AbortError') {
-      musicaAtiva = false
-      aviso.textContent = 'Toque em Som para tentar iniciar a música novamente.'
-    }
-  }
-  atualizarSom()
-}
-
-som.onclick = () => {
-  musicaAtiva = !musicaAtiva
-  if (musicaAtiva) ouvir()
-  else trilha.pause()
-}
-trilha.onplay = trilha.onpause = atualizarSom
 trilha.volume = 0.52
-atualizarSom()
 
-document.querySelector('#assistir').onclick = () => {
-  continuarMusica = musicaAtiva
-  trilha.pause()
-  filme.showModal()
-  video.play().catch(() => video.focus())
+function confirmarMusica() {
+  musicaIniciada = true
+  for (const gesto of gestosMusica) {
+    document.removeEventListener(gesto, iniciarMusica, true)
+  }
 }
-filme.querySelector('button').onclick = () => filme.close()
-filme.onclick = evento => {
-  if (evento.target === filme) filme.close()
+
+function iniciarMusica() {
+  if (musicaIniciada || document.hidden) return
+  trilha.play().then(confirmarMusica).catch(() => {})
 }
-filme.onclose = () => {
-  video.pause()
-  if (continuarMusica && !document.hidden) ouvir()
+
+trilha.addEventListener('playing', confirmarMusica, { once: true })
+for (const gesto of gestosMusica) {
+  document.addEventListener(gesto, iniciarMusica, { capture: true, passive: true })
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    trilha.pause()
-    video.pause()
-  } else if (musicaAtiva && !filme.open) ouvir()
-})
+document.addEventListener('visibilitychange', iniciarMusica)
+window.addEventListener('pageshow', iniciarMusica)
+iniciarMusica()

@@ -29,12 +29,12 @@
    rotate:calc(-26deg + var(--desvio-x)*25deg);
  }
  .pill b {transition:rotate .42s, border-radius .48s,translate .3s}
- nav button,#assistir,#voltar,#edit {position:relative}
- :is(nav button,#assistir,#voltar,#edit)::after {
+ nav button,#voltar,#edit {position:relative}
+ :is(nav button,#voltar,#edit)::after {
    content:"";position:absolute;inset:auto 0 -1px;height:5px;
    border-top:1px solid;border-radius:50%;
    scale:0 1;transform-origin:calc(50% + var(--desvio-x,0)*38%) center;
    transition:scale .5s var(--ease);
  }
- :is(nav button,#assistir,#voltar,#edit)[data-tensao]::after {scale:1 1}
+ :is(nav button,#voltar,#edit)[data-tensao]::after {scale:1 1}
 }
