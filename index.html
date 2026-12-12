@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dália • Ateliê floral de São Paulo</title>
+<link rel="icon" href="rose/61.webp">
+<link rel="preload" as="image" href="rose/0.webp">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<header>
+<nav><button data-page="1">O ateliê</button><button data-page="2">Buquês</button></nav>
+<button class="brand" data-page="0">Dália</button>
+<button id="basket">Sacola <span>0</span></button>
+<i id="progress"></i>
+</header>
+<main>
+<div id="journey">
+<div id="stage">
+<div class="sky"></div>
+<div id="paper"></div>
+<div id="rings"><canvas id="engraving"></canvas></div>
+<canvas id="silkBack"></canvas>
+<canvas id="bloom" width="820" height="820" aria-label="Rosa vermelha em flor"></canvas>
+<canvas id="air"></canvas>
+<small id="scrub"></small>
+<section id="hero">
+<small>ATELIÊ FLORAL <i></i> SÃO PAULO</small>
+<h1><span>Flores que</span><span><em>falam</em> por</span><span>você.</span></h1>
+<button class="pill" data-page="2">Escolher um buquê <b>→</b></button>
+</section>
+<button id="scroll" data-page="1"><span>↓</span> ROLE PARA FLORESCER</button>
+<div id="story">
+
+<section>
+<small>O ATELIÊ <i></i> DÁLIA</small>
+<h2>Da nossa mesa<br> <em>às suas mãos.</em></h2>
+<p>Somos um ateliê floral em São Paulo. Todas as manhãs, escolhemos as flores da estação e combinamos cores, alturas e texturas à mão.</p>
+<p>Uma fita de cetim e um cartão com as suas palavras dão o toque final.</p>
+<button data-page="2" class="pill">Conhecer a coleção <b>↓</b></button>
+</section>
+</div>
+</div>
+</div>
+<section id="shop">
+<div class="shopbar"><small>COLEÇÃO <i></i> <span id="count">01 / 09</span></small><button id="switch">⊞ &nbsp; Ver todos</button></div>
+<div id="theatre">
+<div id="orbit"></div>
+<button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Próximo">→</button>
+<small id="dragHint"><b>← →</b> ARRASTE PARA EXPLORAR</small>
+<div id="compass" role="group" aria-label="Escolher por cor"></div>
+<div id="caption"><h2></h2><p></p><button class="pill" id="select"></button></div>
+</div>
+<div id="collection" hidden><h2>Todos os <em>buquês</em></h2><div id="filters"></div><div id="grid"></div></div>
+</section>
+</main>
+<canvas id="silkFront"></canvas>
+<dialog><button id="close" aria-label="Fechar">×</button><div id="inside"></div></dialog>
+<div id="pointer"></div>
+<script src="silk.js"></script>
+<script src="app.js"></script>
+</html>
