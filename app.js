@@ -1,21 +1,10 @@
 const $=selector=>document.querySelector(selector)
 const $$=selector=>[...document.querySelectorAll(selector)]
-const data=[
- ['Carmim','Rosas vermelhas e amaranto',219,'#f2ced0','Românticos'],
- ['Pêssego','Peônias e ranúnculos',239,'#ffe0c8','Delicados'],
- ['Sol','Girassóis e papoulas',159,'#ffeab0','Vibrantes'],
- ['Violeta','Lilases e delfínios',199,'#e2daf5','Delicados'],
- ['Brisa','Copos-de-leite e orquídeas',210,'#e5edcd','Delicados'],
- ['Aurora','Dálias e cosmos',189,'#ffd7ca','Vibrantes'],
- ['Afeto','Tulipas cor-de-rosa',189,'#fce3e4','Românticos'],
- ['Bordeaux','Anêmonas e rosas marfim',249,'#edd0d7','Românticos'],
- ['Céu','Hortênsias e margaridas',169,'#dae8ff','Delicados']
-].map(([name,flowers,price,color,tag])=>({name,flowers,price,color,tag}))
-const product=i=>'<span class="product" role="img" aria-label="'+data[i].flowers+'" style="--pos:'+i%3*50+'% '+Math.floor(i/3)*50+'%"></span>'
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const clamp=x=>Math.max(0,Math.min(1,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
-const wrap=x=>(x%9+9)%9
+const wrap=x=>(x%catalogo.length+catalogo.length)%catalogo.length
+const distancia=x=>wrap(x+catalogo.length/2)-catalogo.length/2
 const frames=[]
 function loadRose(i){
  const img=new Image()
@@ -54,9 +43,8 @@ let position=0,target=0,drag=null,moved=false,current=-1
 
 const time=()=>performance.now()/1000
 const started=time()
-const palette=['#9e1835','#f0925d','#eaaa16','#8261af','#81924b','#ec5166','#e998a6','#5e1432','#5388c8']
-$('#compass').innerHTML=data.map((p,i)=>'<button title="'+p.name+'" aria-label="'+p.name+'" style="--hue:'+palette[i]+'"></button>').join('')
-$('#orbit').innerHTML=data.map((p,i)=>'<button aria-label="'+p.name+'">'+product(i)+'</button>').join('')
+$('#compass').innerHTML=catalogo.map((p,i)=>'<button title="'+p.nome+'" aria-label="'+p.nome+'" style="--hue:'+p.cor+'"></button>').join('')
+$('#orbit').innerHTML=catalogo.map((p,i)=>'<button aria-label="'+p.nome+'">'+produto(i)+'</button>').join('')
 const petals=Array.from({length:17},(_,i)=>({
  x:(i*.618)%1,y:(i*.37)%1,r:5+(i*19)%18,speed:.024+(i%5)*.008
 }))
@@ -187,7 +175,7 @@ function openRose(t,p){
   bloom.classList.add('ready')
  }
 }
-const pigments=data.map(item=>item.color.match(/\w\w/g).map(x=>parseInt(x,16)))
+const pigments=catalogo.map(item=>item.fundo.match(/\w\w/g).map(x=>parseInt(x,16)))
 function paintText(t,p,show){
  hero.inert=p>.17
  story.inert=p<.34||p>.6
@@ -252,11 +240,11 @@ function paintScene(t,p,arrival,unfold){
 }
 function updateProduct(index){
  current=index
- const item=data[index]
- $('#count').textContent='0'+(index+1)+' / 09'
- $('#caption h2').textContent=item.name
- $('#caption p').textContent=item.flowers
- $('#select').innerHTML='Personalizar · R$ '+item.price+' <b>→</b>'
+ const item=catalogo[index]
+ $('#count').textContent=numero(index+1)+' / '+numero(catalogo.length)
+ $('#caption h2').textContent=item.nome
+ $('#caption p').textContent=item.flores
+ $('#select').innerHTML='Personalizar · R$ '+item.precos[1]+' <b>→</b>'
  dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',index===i))
 }
 function paintShop(t,p,arrival,unfold,show,pose){
@@ -282,7 +270,7 @@ function paintShop(t,p,arrival,unfold,show,pose){
  const build=between(p,.207,.44)
  const initialSize=mobile?Math.min(width*.53,height*.24):Math.min(width*.33,height*.62)
  orbit.forEach((el,i)=>{
-  const d=wrap(i-position+4.5)-4.5
+  const d=distancia(i-position)
   const distance=Math.abs(d)
   const fade=1-between(distance,1.1,1.72)
   if(!fade||!build){
@@ -400,16 +388,16 @@ window.addEventListener('pointercancel',release)
 orbit.forEach((el,i)=>el.onclick=e=>{
  if(moved&&e.detail)return
  if(i===current)detail(i)
- else target+=wrap(i-wrap(target)+4)-4
+ else target+=distancia(i-target)
 })
-dots.forEach((dot,i)=>dot.onclick=()=>{target+=wrap(i-wrap(target)+4)-4})
+dots.forEach((dot,i)=>dot.onclick=()=>{target+=distancia(i-target)})
 $('#prev').onclick=()=>target--
 $('#next').onclick=()=>target++
 $('#select').onclick=()=>detail(current)
 function grid(tag='Todos'){
- $('#filters').innerHTML=['Todos','Românticos','Delicados','Vibrantes'].map(s=>'<button class="choice '+(s===tag?'active':'')+'">'+s+'</button>').join('')
+ $('#filters').innerHTML=categorias.map(s=>'<button class="choice '+(s===tag?'active':'')+'">'+s+'</button>').join('')
  $$('#filters button').forEach(b=>b.onclick=()=>grid(b.textContent))
- $('#grid').innerHTML=data.map((item,i)=>tag==='Todos'||item.tag===tag?'<button style="--tone:'+item.color+'" data-i="'+i+'">'+product(i)+'<div class="row"><h3>'+item.name+'</h3>R$ '+item.price+'  →</div></button>':'').join('')
+ $('#grid').innerHTML=catalogo.map((item,i)=>tag==='Todos'||item.categoria===tag?'<button style="--tone:'+item.fundo+'" data-i="'+i+'">'+produto(i)+'<div class="row"><h3>'+item.nome+'</h3>R$ '+item.precos[1]+'  →</div></button>':'').join('')
  $$('#grid button').forEach((b,i)=>{
   b.onclick=()=>detail(+b.dataset.i)
   if(!reduced)b.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:620,delay:i*45,easing:'cubic-bezier(.23,.72,.25,1)',fill:'backwards'})
@@ -440,7 +428,7 @@ function photoBounds(){
 function floatBetween(i,from,to){
  const image=document.createElement('div')
  image.className='traveller'
- image.innerHTML=product(i)
+ image.innerHTML=produto(i)
  image.style.width=from.width+'px'
  image.style.left=from.left+'px'
  image.style.top=from.top+'px'
@@ -474,159 +462,3 @@ $('#switch').onclick=()=>{
  panel.animate([{opacity:.08},{opacity:1}],{duration:610,easing:'ease-out'})
 }
 tick()
-let cart=JSON.parse(sessionStorage.getItem('dalia')||'[]')
-let cep='',date='',pickup=false
-function update(){
- sessionStorage.setItem('dalia',JSON.stringify(cart))
- $('#basket span').textContent=cart.reduce((sum,p)=>sum+p.qty,0)
-}
-update()
-function modal(left,right,color='#f6d6d1'){
- inside.innerHTML='<div class="visual" style="background:'+color+'">'+left+'</div><div class="form">'+right+'</div>'
- dialog.append(pointer)
- if(!dialog.open){
-  dialog.showModal()
-  if(!reduced)dialog.animate([{opacity:.05,transform:'translateY(45px) scale(.92)'},{opacity:1,transform:'none'}],{duration:580,easing:'cubic-bezier(.2,.72,.24,1)'})
- }
- dialog.scrollTop=0
- if(reduced)return
- const easing='cubic-bezier(.2,.77,.22,1)'
- const visual=$('.visual')
- const picture=$('.visual .product')
- const from=sourceBounds
- sourceBounds=null
- if(from&&picture){
-  const to=picture.getBoundingClientRect()
-  const x=from.left-to.left+(from.width-to.width)/2
-  const y=from.top-to.top+(from.height-to.height)/2
-  picture.animate([{transform:'translate('+x+'px,'+y+'px) scale('+from.width/to.width+')'},{}],{duration:840,easing})
-  visual.animate([{clipPath:'circle(12% at 50% 50%)'},{clipPath:'circle(80% at 50% 50%)'}],{duration:750,easing})
- }else{
-  visual.animate([{opacity:.32,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:660,easing})
- }
- $$('.form > *').forEach((child,index)=>{
-  child.animate([{opacity:0,transform:'translate3d(0,20px,0)'},{opacity:1,transform:'none'}],{duration:520,delay:36*index,fill:'backwards',easing})
- })
-}
-function closePanel(){
- if(reduced)return dialog.close()
- if(dialog.dataset.closing)return
- dialog.dataset.closing='1'
- const hide=dialog.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(28px) scale(.975)'}],{duration:320,easing:'ease-in-out'})
- hide.onfinish=()=>{
-  delete dialog.dataset.closing
-  dialog.close()
- }
-}
-$('#close').onclick=closePanel
-dialog.oncancel=e=>{e.preventDefault();closePanel()}
-dialog.onclose=()=>document.body.append(pointer)
-dialog.onclick=e=>{if(e.target===dialog)closePanel()}
-const sizes=['P','M','G']
-let sourceBounds=null
-function detail(i){
- const source=shop.classList.contains('listing')?$('#grid button[data-i="'+i+'"] .product'):orbit[i]
- if(source&&!reduced)sourceBounds=source.getBoundingClientRect()
- const item=data[i]
- let size=1
- const papers=['Marfim','Rosa','Lavanda']
- const colors=['#fff8ea','#ffcfce','#e6d9ff']
- let paper=0
- const price=()=>item.price+[-40,0,60][size]
- const dims=['8 hastes · 25 cm','12 hastes · 35 cm','18 hastes · 45 cm']
- modal(product(i),'<small>BUQUÊ <i></i> 0'+(i+1)+'</small><h2>'+item.name+'</h2><p>'+item.flowers+'</p><div id="sizes">'+sizes.map(s=>'<button class="choice">'+s+'</button>').join('')+'</div><p id="height"></p><div id="papers"><span>Cartão · Marfim</span>'+papers.map((name,k)=>'<button aria-label="'+name+'" class="swatch" style="--swatch:'+colors[k]+'"></button>').join('')+'</div><textarea aria-label="Dedicatória" maxlength="160" placeholder="Escreva uma dedicatória (opcional)"></textarea><button class="pill" id="add"></button>',item.color)
- function resize(){
-  $$('#sizes button').forEach((b,j)=>{
-   b.classList.toggle('active',j===size)
-   b.onclick=()=>{size=j;resize()}
-  })
-  $('#height').textContent=dims[size]
-  $('.visual .product').style.transform='scale('+(.78+size*.16)+') rotate('+(size-1)*7+'deg)'
-  $('#add').innerHTML='Adicionar · R$ '+price()+' <b>+</b>'
- }
- resize()
- const note=$('textarea')
- const pic=$('.visual .product')
- $$('.swatch').forEach((b,k)=>{
-  b.setAttribute('aria-pressed',k===0)
-  b.onclick=()=>{
-   paper=k
-   $$('.swatch').forEach((el,j)=>el.setAttribute('aria-pressed',j===paper))
-   $('#papers span').textContent='Cartão · '+papers[k]
-   displayCard()
-  }
- })
- function displayCard(){
-
-  if(!$('.note')){
-   $('.visual').innerHTML='<div class="note"><img alt="" src="rose/61.webp"><span></span></div>'
-   if(!reduced)$('.note').animate([{transform:'rotate(14deg) translateY(90px)',opacity:0},{transform:'rotate(-6deg)',opacity:1}],{duration:540})
-  }
-  $('.note').style.background=colors[paper]
-  $('.note span').textContent=note.value||'Com carinho…'
- }
- note.oninput=displayCard
- note.onblur=()=>{if(!note.value)$('.visual').replaceChildren(pic)}
- $('#sizes').addEventListener('click',()=>{
-  if(pic.isConnected)return
-  $('.visual').replaceChildren(pic)
-  if(!reduced)pic.animate([{opacity:0,translate:'0 35px'},{opacity:1,translate:'0 0'}],{duration:580,easing:'ease-out'})
- })
- $('#add').onclick=()=>{
-  const msg=note.value.trim()
-  const same=cart.find(p=>p.i===i&&p.size===size&&p.msg===msg&&p.paper===papers[paper])
-  if(same)same.qty++
-  else cart.push({i,size,price:price(),paper:papers[paper],color:colors[paper],msg,qty:1})
-  update()
-  bag()
- }
-}
-$('#basket').onclick=bag
-function bag(){
- if(!cart.length){
-  modal(product(1),'<h2>Sacola vazia</h2><button class="pill" id="find">Escolher flores →</button>')
-  $('#find').onclick=()=>{dialog.close();go(2)}
-  return
- }
- const subtotal=cart.reduce((sum,p)=>sum+p.price*p.qty,0)
- const fee=()=>pickup?0:/^[0-9]{8}$/.test(cep)?20:null
- modal(product(cart[0].i),'<h2>Sua sacola</h2><div class="cart">'+cart.map(p=>'<div class="row">'+product(p.i)+'<span>'+data[p.i].name+' · '+sizes[p.size]+'</span><div><button aria-label="Diminuir">−</button>'+p.qty+'<button aria-label="Aumentar">+</button></div>R$ '+p.qty*p.price+'</div>').join('')+'</div><div><button class="choice" id="delivery">Entrega</button> <button class="choice" id="pickup">Retirada</button></div><div class="row"><label id="zip">CEP<input inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label><label>Data<input type="date"></label></div><p id="shipping"></p><button class="pill" id="review"></button><p id="error" role="alert" hidden></p>',data[cart[0].i].color)
- $$('.cart button').forEach((b,i)=>b.onclick=()=>{
-  const j=Math.floor(i/2)
-  cart[j].qty+=i%2?1:-1
-  if(!cart[j].qty)cart.splice(j,1)
-  update()
-  bag()
- })
- const field=$('#zip input'),day=$('input[type=date]')
- day.min=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date())
- day.value=date
- day.oninput=()=>date=day.value
- function calculate(){
-  field.value=cep.replace(/^(\d{5})(\d+)/,'$1-$2')
-  $('#zip').hidden=pickup
-  $('#pickup').classList.toggle('active',pickup)
-  $('#delivery').classList.toggle('active',!pickup)
-  $('#shipping').textContent=pickup?'Retirada gratuita no ateliê':fee()===null?'Digite o CEP para simular o frete':'Frete simulado em São Paulo · R$ 20'
-  $('#review').innerHTML='Revisar pedido · R$ '+(subtotal+fee())+' <b>→</b>'
-  $('#error').hidden=true
- }
- field.oninput=()=>{cep=field.value.replace(/\D/g,'').slice(0,8);calculate()}
- $('#delivery').onclick=()=>{pickup=false;calculate()}
- $('#pickup').onclick=()=>{pickup=true;calculate()}
- calculate()
- $('#review').onclick=()=>{
-  if(fee()===null||!date||!day.checkValidity()){
-   $('#error').textContent=fee()===null?'Informe um CEP de oito dígitos.':'Escolha uma data a partir de hoje.'
-   $('#error').hidden=false
-   return
-  }
-  const text=['Olá, Dália! Quero confirmar meu pedido.',...cart.map(p=>p.qty+' × '+data[p.i].name+' ('+sizes[p.size]+') · R$ '+p.price*p.qty+(p.msg?'\nCartão '+p.paper+': '+p.msg:'')),(pickup?'Retirada':'Entrega no CEP '+field.value)+' em '+date.split('-').reverse().join('/'),'Frete R$ '+fee()+' · Total R$ '+(subtotal+fee())].join('\n')
-  modal('<div class="note"><img alt="" src="rose/61.webp"><span></span></div>','<h2>Tudo certo?</h2><div id="summary"></div><button id="edit">Editar sacola</button><a target="_blank" rel="noopener" class="pill">Abrir WhatsApp <b>→</b></a><p>Demonstração · Escolha o contato no WhatsApp.</p>')
-  $('.note').style.background=cart.find(p=>p.msg)?.color||'#fff8ea'
-  $('.note span').textContent=cart.find(p=>p.msg)?.msg||'Com carinho, Dália'
-  $('#summary').textContent=text
-  $('#edit').onclick=bag
-  $('dialog a').href='https://wa.me/?text='+encodeURIComponent(text)
- }
-}

@@ -42,7 +42,7 @@ b{font:24px Arial}
 #story h2{font-size:min(5.4vw,9.5svh);margin:3.2vh 0 4vh;line-height:1.09}
 #story p{max-width:450px;line-height:1.6;font-size:clamp(16px,1.4vw,23px);margin-bottom:1.2em;color:#f3d8d6}
 #arrangement{position:absolute;left:26%;top:54%;width:min(35vw,67vh)}
-.product{background:url(catalog.png) var(--pos)/300% 300% no-repeat;aspect-ratio:1;display:block;width:100%;filter:drop-shadow(0 15px 12px #41122220)}
+.product{height:auto;object-fit:contain;aspect-ratio:1;display:block;width:100%;filter:drop-shadow(0 15px 12px #41122220)}
 #arrangement .product,#orbit button{position:absolute;top:50%;left:50%;translate:-50% -50%}
 #shop{position:relative;background:var(--cream);color:var(--ink);min-height:100svh;padding-top:var(--head);overflow:hidden}
 .shopbar{position:absolute;inset:calc(var(--head) + 3.8svh) 5% auto;z-index:2}
