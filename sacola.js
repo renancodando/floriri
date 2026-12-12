@@ -61,6 +61,10 @@ dialog.onclick=e=>{if(e.target===dialog)closePanel()}
 const sizes=loja.tamanhos
 let sourceBounds=null
 function detail(i,tamanhoInicial=1){
+ if(shop.classList.contains('listing') && scrollY<length){
+  window.scrollTo(0,length)
+  scrollPos=length
+ }
  const source=shop.classList.contains('listing')?$('#grid button[data-i="'+i+'"] .product'):orbit[i]
  if(source&&!reduced)sourceBounds=source.getBoundingClientRect()
  const item=catalogo[i]

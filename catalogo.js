@@ -23,9 +23,9 @@ const catalogo = [
 ]
 const categorias = ['Todos', ...new Set(catalogo.map(item => item.categoria))]
 const numero = n => String(n).padStart(2,'0')
-function produto(i) {
+function produto(i,adiar=false) {
  const {id, flores} = catalogo[i]
- return '<img class="product" draggable="false" loading="lazy" width="418" height="418" src="produtos/'+id+'.webp" alt="'+flores+'">'
+ return '<img class="product" draggable="false" loading="lazy" width="418" height="418" '+(adiar?'data-src':'src')+'="produtos/'+id+'.webp" alt="'+flores+'">'
 }
 function linkPedido(texto) {
  return 'https://wa.me/'+loja.whatsapp+'?text='+encodeURIComponent(texto)

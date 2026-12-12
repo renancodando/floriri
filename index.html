@@ -8,11 +8,20 @@
 <link rel="preload" href="regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="rose/61.webp">
-<link rel="preload" as="image" href="rose/0.webp">
+<link rel="preload" as="image" href="rose/0.webp" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="midia.css">
 <link rel="stylesheet" href="guia.css">
+<link rel="stylesheet" href="botoes.css">
+<script defer src="midia.js"></script>
+<script defer src="catalogo.js"></script>
+<script defer src="rosa.js"></script>
+<script defer src="seda.js"></script>
+<script defer src="app.js"></script>
+<script defer src="sacola.js"></script>
+<script defer src="guia.js"></script>
+<script defer src="botoes.js"></script>
 <header>
 <nav><button data-page="1">O ateliê</button><button data-page="2">Buquês</button></nav>
 <button class="brand" data-page="0">Dália</button>
@@ -96,11 +105,4 @@
 <button class="pill" id="personalizarGuia"><span></span><b>→</b></button>
 </section></article></dialog>
 <div id="pointer"></div>
-<script src="midia.js"></script>
-<script src="catalogo.js"></script>
-<script src="rosa.js"></script>
-<script src="silk.js"></script>
-<script src="app.js"></script>
-<script src="sacola.js"></script>
-<script src="guia.js"></script>
 </html>

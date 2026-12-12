@@ -1,0 +1,40 @@
+@media(prefers-reduced-motion:no-preference) {
+ [data-tensao] {
+   translate:calc(3px * var(--desvio-x)) calc(2px * var(--desvio-y));
+   rotate:calc(var(--desvio-x) * 1.2deg);
+ }
+ :is(.pill,.choice,#switch,#prev,#next,#marcas button,.swatch)[data-tensao] {
+   --dobra:calc(14px * var(--pressao) + 7px * var(--desvio-x));
+   border-radius:calc(28px - var(--dobra)) calc(28px + var(--dobra)) calc(28px - var(--dobra)) calc(28px + var(--dobra));
+ }
+ .pill,.choice,#switch {position:relative;isolation:isolate}
+ :is(.pill,.choice,#switch)::after {
+   content:"";
+   position:absolute;
+   pointer-events:none;
+   inset:3px;
+   border:1px solid currentColor;
+   opacity:0;
+   border-radius:inherit;
+   clip-path:inset(0 50%);
+   transition:clip-path .56s cubic-bezier(.2,.74,.21,1),opacity .4s;
+ }
+ :is(.pill,.choice,#switch)[data-tensao]::after {
+   opacity:calc(.14 + var(--pressao)*.4);
+   clip-path:inset(0);
+ }
+ .pill[data-tensao] b {
+   translate:calc(var(--desvio-x)*5px) calc(var(--desvio-y)*4px);
+   border-radius:30% 72% 38% 76%!important;
+   rotate:calc(-26deg + var(--desvio-x)*25deg);
+ }
+ .pill b {transition:rotate .42s, border-radius .48s,translate .3s}
+ nav button,#assistir,#voltar,#edit {position:relative}
+ :is(nav button,#assistir,#voltar,#edit)::after {
+   content:"";position:absolute;inset:auto 0 -1px;height:5px;
+   border-top:1px solid;border-radius:50%;
+   scale:0 1;transform-origin:calc(50% + var(--desvio-x,0)*38%) center;
+   transition:scale .5s var(--ease);
+ }
+ :is(nav button,#assistir,#voltar,#edit)[data-tensao]::after {scale:1 1}
+}

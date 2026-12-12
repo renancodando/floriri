@@ -1,12 +1,14 @@
 const $=selector=>document.querySelector(selector)
 const $$=selector=>[...document.querySelectorAll(selector)]
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+const preferenciaMovimento=matchMedia('(prefers-reduced-motion: reduce)')
+let reduced=preferenciaMovimento.matches
 const clamp=x=>Math.max(0,Math.min(1,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 const wrap=x=>(x%catalogo.length+catalogo.length)%catalogo.length
 const distancia=x=>wrap(x+catalogo.length/2)-catalogo.length/2
 const economia=navigator.connection?.saveData||navigator.hardwareConcurrency<=3
-let passoRosa=economia?4:innerWidth<761?2:1
+let leve=!!economia
+let passoRosa=leve?4:innerWidth<761?2:1
 let scrub=null
 let resumeAt=0
 let held=1
@@ -27,7 +29,7 @@ bloom.onlostpointercapture=()=>{
  bloom.classList.remove('held')
 }
 const rosa=criarRosa(bloom)
-const air=$('#air').getContext('2d')
+
 const pointer=$('#pointer'),dialog=$('dialog'),inside=$('#inside')
 let mx=.5,my=.5,moveX=.5,moveY=.5,hover=false,lastFrame=-1
 let position=0,target=0,drag=null,moved=false,current=-1
@@ -35,34 +37,51 @@ let position=0,target=0,drag=null,moved=false,current=-1
 const time=()=>performance.now()/1000
 const started=time()
 $('#compass').innerHTML=catalogo.map((p,i)=>'<button title="'+p.nome+'" aria-label="'+p.nome+'" style="--hue:'+p.cor+'"></button>').join('')
-$('#orbit').innerHTML=catalogo.map((p,i)=>'<button aria-label="'+p.nome+'">'+produto(i)+'</button>').join('')
-const petals=Array.from({length:17},(_,i)=>({
- x:(i*.618)%1,y:(i*.37)%1,r:5+(i*19)%18,speed:.024+(i%5)*.008
-}))
-function drawPetal(x,y,r,a){
- air.save()
- air.translate(x,y)
- air.rotate(a)
- air.scale(r,r*(.28+.68*Math.abs(Math.cos(a*.8))))
- const tint=air.createRadialGradient(-.4,-.2,.04,0,0,1.16)
- tint.addColorStop(0,'#9b0b32')
- tint.addColorStop(.76,'#ee3954')
- tint.addColorStop(1,'#ffab98')
- air.fillStyle=tint
- air.beginPath()
- air.moveTo(-1,0)
- air.bezierCurveTo(-.3,-.44,.62,-1.4,1,-.6)
- air.bezierCurveTo(1.48,.48,.29,1.38,-1,0)
- air.fill()
- air.restore()
-}
-const behind=$('#silkBack'),front=$('#silkFront')
-const silk=createSilk(behind,front)
+$('#orbit').innerHTML=catalogo.map((p,i)=>'<button aria-label="'+p.nome+'">'+produto(i,true)+'</button>').join('')
 const engraving=$('#rings')
-engrave($('#engraving'))
+
 const paper=$('#paper')
 const orbit=$$('#orbit button')
+const fotos=orbit.map(el=>el.firstElementChild)
+function prepararFlores(indice){
+ for(const vizinha of [indice,indice+1,indice-1]){
+  const foto=fotos[wrap(vizinha)]
+  if(foto.dataset.src){
+   foto.src=foto.dataset.src
+   delete foto.dataset.src
+  }
+ }
+}
 const dots=$$('#compass button')
+function prepararCamadas(){
+ const telas=['#silkBack','#silkFront','#engraving','#air'].map($)
+ const tamanho=Math.min(1350, Math.max(720,Math.round(innerWidth*devicePixelRatio)))
+ if(typeof Worker==='undefined'||!telas[0].transferControlToOffscreen||location.protocol==='file:'){
+  return criarDesenho(telas,tamanho)
+ }
+ let motor
+ try{motor=new Worker('seda.js')}catch{return criarDesenho(telas,tamanho)}
+ const buffers=telas.map(c=>c.transferControlToOffscreen())
+ let ocupado=true
+ let local
+ motor.postMessage({telas:buffers,tamanho},buffers)
+ motor.onmessage=()=>{ocupado=false}
+ motor.onerror=()=>{
+  motor.terminate()
+  local=criarDesenho(telas.map(c=>{
+    const copia=c.cloneNode()
+    c.replaceWith(copia)
+    return copia
+  }),tamanho)
+ }
+ return cena=>{
+  if(local)return local(cena)
+  if(ocupado)return
+  ocupado=true
+  motor.postMessage(cena)
+ }
+}
+let desenharCena=reduced?null:prepararCamadas()
 const heroLines=$$('#hero small, #hero h1 span, #atalhos')
 const storyLines=$$('#story section > *')
 const shopUI=$$('.shopbar,#prev,#next,#compass,#dragHint')
@@ -71,7 +90,7 @@ const stage=$('#stage')
 const sectionHeight=()=>$('#journey').offsetHeight
 const between=(p,a,b)=>smooth((p-a)/(b-a))
 const mix=(a,b,t)=>a+(b-a)*t
-const tau=Math.PI*2
+
 let width,height,length,mobile,dialSize,ringWidth
 let scrollPos=scrollY, autoScroll=null
 let velocity=0
@@ -88,13 +107,11 @@ function sizeStage(){
   el.style.width=dialSize+'px'
   el.style.height=dialSize+'px'
  }
- silk.resize(width,height)
- air.canvas.width=width
- air.canvas.height=height
+
  lastPaint=-1
 }
 sizeStage()
-window.addEventListener('resize',sizeStage)
+window.addEventListener('resize',()=>{sizeStage();requisitar()})
 function setVisible(el,amount){
  el.style.opacity=amount
  el.style.visibility=amount>.001?'visible':'hidden'
@@ -114,6 +131,7 @@ for(const type of ['wheel','touchstart','pointerdown','keydown']){
  window.addEventListener(type,stopSteering,{passive:true})
 }
 function go(page){
+ requisitar()
  steer([0,length*.50,length][page])
 }
 function animateScroll(now,dt){
@@ -131,22 +149,6 @@ function animateScroll(now,dt){
  }
  return clamp(scrollPos/length)
 }
-function animateAir(t,p,sourceX,sourceY){
- air.clearRect(0,0,width,height)
- if(reduced||p>=1)return
- const wind=Math.sin(Math.PI*p*2)**2
- for(const [i,b] of petals.entries()){
-  const a=i*2.4+t*b.speed*7
-  const x=(b.x+.09*Math.sin(a)+p*.6+1)%1
-  const y=(b.y+t*b.speed+.71*p)%1
-  const dist=Math.hypot(x*width-sourceX,y*height-sourceY)
-  const fade=between(dist,Math.min(width,height)*.25,Math.min(width,height)*.52)
-  const zone=mix(between(x,.34,.6),1-between(x,.4,.65),between(p,.12,.4))
-  air.globalAlpha=.79*between(y,0,.14)*fade*(zone+(1-zone)*wind)*(1-between(p,.72,1))
-  if(air.globalAlpha>.005)drawPetal(x*width,y*height,b.r*(mobile?.6:.86)*(1+wind*1.25),a)
- }
- air.globalAlpha=1
-}
 function openRose(t,p){
  const opened=reduced?1:smooth((t-.08)/4.2+p*2)
  const progress=scrub?held:resumeAt?mix(held,1,smooth((time()-resumeAt)/1.8)):opened
@@ -161,7 +163,7 @@ function paintText(t,p,show){
  setVisible(hero,1-between(p,.18,.25))
  setVisible(story,between(p,.22,.29)*(1-between(p,.68,.75)))
  heroLines.forEach((el,i)=>{
-  const k=reduced?1:between(t,i*.105,.96+i*.105)
+  const k=reduced?1:between(t,i*.08,.8+i*.08)
   const out=between(p,.015+i*.013,.155+i*.017)
   const delta=1-k-out
   el.style.transform='translate3d('+(-out*5)+'vw,'+delta*66+'%,0) rotate('+delta*3+'deg)'
@@ -212,8 +214,7 @@ function paintScene(t,p,arrival,unfold){
  engraving.style.transform='translate3d('+ringX+'px,'+ringY+'px,0) scale('+ringScale+') rotate('+rotation+'deg)'
  engraving.style.opacity=.49+.32*s
  engraving.classList.toggle('ink',p>.798)
- animateAir(t,p,ringX,ringY)
- silk.render(t,flight,unfold,moveX,moveY,position)
+ if(!reduced)desenharCena({w:width,h:height,escala:leve?1:devicePixelRatio,t,p,ringX,ringY,flight,unfold,moveX,moveY,position,leve})
  return {sceneX,sceneY,dialY}
 }
 function updateProduct(index){
@@ -228,6 +229,7 @@ function updateProduct(index){
 function paintShop(t,p,arrival,unfold,show,pose){
  const index=wrap(Math.round(position))
  if(index!==current)updateProduct(index)
+ if(p>.04)prepararFlores(index)
  const base=Math.floor(position)
  const color=pigments[wrap(base)].map((c,j)=>Math.round(mix(c,pigments[wrap(base+1)][j],position-base)))
  const tone='rgb('+color.join(',')+')'
@@ -285,32 +287,71 @@ function moveOrbit(dt){
  }
 }
 let last=time()
+let custoMedio=1/60, proximaAvaliacao=last+1, pendente=0
+const painelGuia=$('#guia')
+function requisitar(){
+ if(!pendente&&!document.hidden)pendente=requestAnimationFrame(tick)
+}
+function atualizarPonteiro(t){
+ pointer.style.transform='translate('+mx*width+'px,'+my*height+'px) rotate('+(-26+Math.sin(t*3)*6)+'deg) scale('+(hover?1.15:.96)+')'
+}
+function ajustarCusto(dt,agora){
+ if(dt>0&&dt<.075)custoMedio=mix(custoMedio,dt,.08)
+ if(agora<proximaAvaliacao)return
+ proximaAvaliacao=agora+1.6
+ leve=economia||custoMedio>(leve?.020:.026)
+ passoRosa=leve?4:mobile?2:1
+}
 function tick(){
+ pendente=0
+ if(document.hidden)return
  const now=time(),dt=Math.min(.08,now-last)
+ ajustarCusto(dt,now)
  last=now
  const t=reduced?5:now-started
  const ease=1-Math.exp(-9*dt)
  moveX=mix(moveX,mx,ease)
  moveY=mix(moveY,my,ease)
  pointer.classList.toggle('dragging',!!drag&&moved)
+ if(filme.open||painelGuia.open||dialog.open)return
  const p=animateScroll(now,dt)
- if(!filme.open&&!document.querySelector("#guia").open&&!dialog.open&&(!shop.classList.contains('listing')||scrollY<length-2)){
+ if(!shop.classList.contains('listing')||scrollY<length-2||autoScroll){
   moveOrbit(dt)
   const listing=shop.classList.contains('listing')
   const show=between(p,.784,.958)
   const arrival=between(p,.57,.915)
   const unfold=between(p,.644,.983)
   if(!reduced||p!==lastPaint||wrap(position)!==current){
-   paintText(t,p,show)
+   if(p!==lastPaint||t<1.65||scrub)paintText(t,p,show)
    const pose=paintScene(t,p,arrival,unfold)
-   paintShop(t,p,arrival,unfold,show,pose)
+   if(p>.02||lastPaint>.02||current<0)paintShop(t,p,arrival,unfold,show,pose)
    lastPaint=p
   }
   if(listing&&scrollY<length-2)closeGridOnReturn()
+ if(!reduced||autoScroll)requisitar()
  }
- pointer.style.transform='translate('+mx*width+'px,'+my*height+'px) rotate('+(-26+Math.sin(t*3)*6)+'deg) scale('+(hover?1.15:.96)+')'
- requestAnimationFrame(tick)
 }
+window.addEventListener('scroll',requisitar,{passive:true})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  cancelAnimationFrame(pendente)
+  pendente=0
+  stopSteering()
+  release()
+ }else requisitar()
+})
+for(const painel of [dialog,filme,painelGuia])painel.addEventListener('close',requisitar)
+preferenciaMovimento.addEventListener('change',()=>{
+ reduced=preferenciaMovimento.matches
+ if(!reduced&&!desenharCena)desenharCena=prepararCamadas()
+ lastPaint=-1
+ resumeAt=0
+ if(reduced){
+  document.body.classList.remove('custom')
+  pointer.style.display='none'
+ }
+ requisitar()
+})
 $$('[data-page]').forEach(el=>el.onclick=()=>go(+el.dataset.page))
 window.addEventListener('pointermove',e=>{
  if(drag)dragMove(e.clientX)
@@ -318,9 +359,10 @@ window.addEventListener('pointermove',e=>{
  mx=e.clientX/innerWidth
  my=e.clientY/innerHeight
  hover=!!e.target.closest('button,a')
- const custom=!document.querySelector('#guia').open&&!filme.open&&!reduced&&!e.target.matches('input,textarea')
+ const custom=!painelGuia.open&&!filme.open&&!reduced&&!e.target.matches('input,textarea')
  document.body.classList.toggle('custom',custom)
  pointer.style.display=custom?'block':'none'
+ if(custom)atualizarPonteiro(time())
  pointer.style.backgroundImage='url(rose/'+(hover?52:26)+'.webp)'
 })
 document.addEventListener('pointerdown',e=>{
@@ -346,9 +388,10 @@ function dragMove(x){
  drag.speed=mix(drag.speed,(next-desiredPosition)/Math.max(.012,now-drag.last),.52)
  drag.last=now
  desiredPosition=next
- if(reduced)position=next
+ if(reduced){position=next;requisitar()}
 }
 function release(){
+ requisitar()
  if(!drag)return
  const speed=time()-drag.last<.11?drag.speed:0
  if(moved)target=Math.round(desiredPosition+Math.max(-.44,Math.min(.44,speed*.12)))
@@ -356,8 +399,10 @@ function release(){
 }
 window.addEventListener('blur',release)
 document.documentElement.addEventListener('pointerleave',()=>pointer.style.display='none')
+document.addEventListener('click',requisitar)
 document.addEventListener('keydown',e=>{
- if(document.querySelector("#guia").open||filme.open||dialog.open||$('#theatre').hidden||shop.inert)return
+ requisitar()
+ if(painelGuia.open||filme.open||dialog.open||$('#theatre').hidden||shop.inert)return
  if(e.key==='ArrowLeft')target--
  if(e.key==='ArrowRight')target++
 })
