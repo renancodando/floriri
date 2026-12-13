@@ -44,3 +44,18 @@ A mediana de INP foi 120 ms. Antes do ajuste para renderização por software, u
 - O vídeo original de 60 s foi mantido. Foram testados o início da reprodução, a volta à loja e o controle da música.
 
 O resultado de acessibilidade é do Lighthouse. A cobertura não inclui testes com leitores de tela nem aparelhos físicos.
+
+## Correção dos cliques e do guia em `3daa459`
+
+No desktop de 1280 × 720 e no celular emulado de 390 × 844 com DPR 2, o teste anterior encontrou botões do ateliê com 96% de opacidade e a interação desativada a 61% do percurso. Os controles da coleção também bloqueavam cliques a 89% do percurso. Após a correção, o teste do centro dos botões visíveis passou nos 33 pontos de rolagem amostrados em cada tela.
+
+Com movimento reduzido, os testes usaram cliques de mouse e toques no centro dos controles do ateliê a 35%, 50%, 61%, 65% e 69% do percurso. Na coleção, as verificações a 82%, 86%, 89% e 96% incluíram avançar, personalizar e alternar entre grade e carrossel.
+
+Com animações ativas, a duração do evento de clique em “Saiba mais” foi medida pela API Event Timing do Chromium. A medição inclui o tempo até a próxima pintura. A transição completa tem duração configurada separadamente, de 210 ms, contra 870 ms na versão anterior.
+
+| Tela | Primeira abertura | Quatro reaberturas |
+| --- | ---: | --- |
+| Desktop | 112 ms | 40, 40, 40 e 48 ms |
+| Celular emulado | 72 ms | 32, 32, 32 e 32 ms |
+
+O guia passou de 459 para 45 elementos descendentes. Foram conferidos arraste do buquê, fechamento durante a entrada, tecla Escape, retorno à posição de leitura e revisão do pedido de um Carmim P. Também foi testado o Carmim G por teclado em 1280 × 720, 390 × 844 e 320 × 568.
