@@ -4,7 +4,6 @@
 #guia {margin:0;max-height:none;width:100%;height:100dvh;border-radius:0;color:var(--cream);background:radial-gradient(ellipse at 30% 46%,#74203966,transparent 60%),#210711;overscroll-behavior:contain;scrollbar-width:thin}
 #guia .topo {display:flex;align-items:center;justify-content:space-between;padding:8px 5%;min-height:var(--head);border-bottom:1px solid #ffdcb240}
 .topo button {min-height:44px}
-.topo i {font:italic 34px Moda;letter-spacing:-.07em}
 #guia article {width:min(94%,1540px);margin:auto;display:grid;grid-template-columns:55% 45%;align-items:center;padding-block:24px;min-height:calc(100% - var(--head))}
 #guia .conteudo {padding-right:6%;max-width:580px}
 #guia h2 {font-size:clamp(38px,min(5.5vw,9vh),92px);line-height:1.08;margin:18px 0}
@@ -52,6 +51,6 @@
 }
 #guia input:focus-visible{outline:2px solid var(--rose)}
 body.custom #guia,body.custom #guia *,body.custom #filme,body.custom #filme *{cursor:auto}
-body.custom #guia button,body.custom #filme button{cursor:pointer}
+body.custom #guia button,body.custom #guia a{cursor:pointer}
 body.custom #guia #arranjo,body.custom #guia #arranjo *{cursor:ew-resize}
 #saiba[hidden]{display:none}

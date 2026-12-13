@@ -12,5 +12,13 @@ footer{display:flex;align-items:center;justify-content:space-between;padding:16p
 a{color:#ffcec0;text-decoration:none;padding:4px 0;border-bottom:1px solid #ffcec064}
 </style>
 <main><video controls playsinline preload="metadata" src="Dalia-Para-quem-voce-floresce.mp4#t=0.01" poster="capa.webp"></video>
-<footer><span>Dália · 1 min</span><a download href="Dalia-Para-quem-voce-floresce.mp4">Baixar MP4 ↓</a></footer></main>
+<footer><a href="./" id="voltar">← Dália</a><a download href="Dalia-Para-quem-voce-floresce.mp4">Baixar MP4 ↓</a></footer></main>
+<script>
+document.querySelector('#voltar').onclick = evento => {
+  if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
+    evento.preventDefault()
+    history.back()
+  }
+}
+</script>
 </html>

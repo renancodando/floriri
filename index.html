@@ -25,7 +25,10 @@
 <header>
 <nav><button data-page="1">O ateliê</button><button data-page="2">Buquês</button></nav>
 <button class="brand" data-page="0">Dália</button>
+<div class="utilidades">
+<button id="som" aria-label="Música ambiente" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button>
 <button id="basket">Sacola <span>0</span></button>
+</div>
 <i id="progress"></i>
 </header>
 <main>
@@ -79,9 +82,9 @@
 </main>
 <canvas id="silkFront"></canvas>
 <dialog><button id="close" aria-label="Fechar">×</button><div id="inside"></div></dialog>
-<audio id="trilha" autoplay loop preload="none" src="dalia.m4a"></audio>
+<audio id="trilha" loop preload="none" src="dalia.m4a"></audio>
 <dialog id="guia" aria-labelledby="tituloGuia">
-<div class="topo"><button id="voltar">← Voltar ao ateliê</button><i>Dália</i></div>
+<div class="topo"><button id="voltar">← Voltar ao ateliê</button><a class="filme" href="dalia.html">Ver filme <span>· 1 min</span></a></div>
 <article>
 <figure id="arranjo">
 <div id="hastes"></div><div id="flores"></div><div id="laco"></div>

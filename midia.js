@@ -1,25 +1,34 @@
+// RNCWEB · Uma pausa escolhida pelo visitante persiste ao alternar abas.
 const trilha = document.querySelector('#trilha')
-const gestosMusica = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']
-let musicaIniciada = false
-
+const som = document.querySelector('#som')
+let autorizado = false
+let pausaManual = false
 trilha.volume = 0.52
 
-function confirmarMusica() {
-  musicaIniciada = true
-  for (const gesto of gestosMusica) {
-    document.removeEventListener(gesto, iniciarMusica, true)
-  }
+function sincronizarSom() {
+  som.setAttribute('aria-pressed', String(!trilha.paused))
+  som.title = trilha.paused ? 'Ouvir a trilha da Dália' : 'Pausar a trilha'
 }
 
-function iniciarMusica() {
-  if (musicaIniciada || document.hidden) return
-  trilha.play().then(confirmarMusica).catch(() => {})
+function tocarTrilha() {
+  if (document.hidden || pausaManual || !trilha.paused) return
+  trilha.play().then(() => {
+    autorizado = true
+  }).catch(sincronizarSom)
 }
 
-trilha.addEventListener('playing', confirmarMusica, { once: true })
-for (const gesto of gestosMusica) {
-  document.addEventListener(gesto, iniciarMusica, { capture: true, passive: true })
-}
-document.addEventListener('visibilitychange', iniciarMusica)
-window.addEventListener('pageshow', iniciarMusica)
-iniciarMusica()
+som.addEventListener('click', () => {
+  pausaManual = !trilha.paused
+  if (pausaManual) trilha.pause()
+  else tocarTrilha()
+})
+for (const evento of ['playing', 'pause', 'error']) trilha.addEventListener(evento, sincronizarSom)
+sincronizarSom()
+document.addEventListener('click', evento => {
+  if (som.contains(evento.target) || autorizado || pausaManual || evento.target.closest('a')) return
+  requestAnimationFrame(() => setTimeout(tocarTrilha, 0))
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) trilha.pause()
+  else if (autorizado) tocarTrilha()
+})
