@@ -73,7 +73,7 @@ dialog{border-radius:14px;scrollbar-width:thin}
 dialog::backdrop{backdrop-filter:none;animation:fog .62s var(--ease)}
 @keyframes fog{from{background:#24011400}}
 @media(max-width:980px){#compass{gap:0}#dragHint{letter-spacing:.05em}}
-@media(max-width:760px){
+@media(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5){
  #hero h1{font-size:min(14.6vw,8svh)}
  #hero h1 span:nth-child(3){margin-left:.53em}
  #hero .pill,#story .pill{min-height:45px}
@@ -143,3 +143,84 @@ main{overflow-anchor:none}
 #collection{padding-top:max(14svh,96px)}
 #bloom{transform:translate3d(70.2vw,55.5svh,0) scale(.965)}
 @media(max-width:760px) and (orientation:portrait){#bloom{transform:translate3d(56.5vw,73.5svh,0) scale(.965)}}
+#compass {max-width:min(31vw,460px);padding:7px 2px;overflow-x:auto;scrollbar-width:thin}
+#compass button{flex-shrink:0}
+#shop.listing .shopbar{height:68px}
+#hero .pill,#story .pill{white-space:nowrap}
+@media(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5){
+ #stage{--vertical:1}
+ #compass{max-width:92vw;bottom:1.7%}
+ #caption{bottom:max(10%,62px)}
+ #bloom{transform:translate3d(55.6vw,73.5svh,0) scale(.944)}
+ #story section{top:70%}
+ #hero {top:max(15%,calc(var(--head) + 10px))}
+ #scroll{background:#270919c4}
+}
+@media(min-width:561px) and (max-aspect-ratio:4/5) {
+ #hero{left:9%;top:12%}
+ #hero h1{font-size:7.65svh}
+ #hero .pill,#story .pill{min-height:54px;font-size:17px}
+ #story section{left:14%;width:72%;top:71%}
+ #story p{font-size:clamp(18px,2vw,26px);max-width:40em}
+ #caption h2{font-size:7svh}
+ #caption p{font-size:20px}
+ #compass button{width:40px}
+ #scrub,#scroll{font-size:12px}
+}
+@media(max-height:600px) and (orientation:portrait){
+ #caption .pill{min-height:42px}
+ #caption h2{font-size:6.4svh}
+ #compass{bottom:.5%}
+ #compass button{width:30px;height:27px}
+ #caption{bottom:51px}
+ #story section{top:72%}
+ #story h2{font-size:5svh;margin:8px 0}
+ #story p{font-size:13px;line-height:1.28;margin-bottom:8px}
+ #hero h1{line-height:.95;margin:8px 0 13px}
+ #hero .pill,#story .pill{min-height:39px}
+ #scrub{bottom:1%}
+ .shopbar{top:calc(var(--head) + 4px)!important}
+}
+@media(max-width:980px) and (orientation:landscape){
+ #story section{width:46%;left:52%}
+ #convites{gap:7px}
+ #story #convites .pill{font-size:12px;padding-inline:12px}
+ #story #convites .pill b{display:none}
+ #compass{max-width:26vw}
+ #dragHint{font-size:9px;gap:6px}
+ #hero .pill{gap:12px;padding-left:14px}
+ #hero h1{font-size:min(9vw,13svh)}
+ #atalhos{gap:12px}
+ #inside{grid-template-columns:40% 60%}
+}
+@media(max-height:560px) and (orientation:landscape) {
+ #hero {top:56%;left:5%}
+ #hero .pill{font-size:13px}
+ #story section{top:56.5%}
+ #story h2{font-size:7svh;line-height:1;margin:6px 0}
+ #story p{font-size:13px;line-height:1.26}
+ #story #convites .pill{min-height:36px}
+ #prev,#next{width:39px;height:39px;top:37%}
+ #caption h2{font-size:7svh}
+ #caption p{font-size:13px}
+ #caption .pill{min-height:38px;font-size:13px;gap:16px}
+ #compass{max-width:26vw;bottom:3%}
+ #compass button{width:26px}
+ #shop .shopbar{top:calc(var(--head) + 7px)}
+ #shopbar small i{display:none}
+ #story small,#hero small{font-size:9px;gap:8px}
+ .form{padding:38px 6% 22px;gap:10px}
+ .visual{min-height:0}
+ #inside .visual .product{position:sticky;top:14px;align-self:start;padding-top:8px}
+ #inside .visual{overflow:visible}
+ #guia .conteudo {padding-bottom:12px}
+}
+@media(max-width:660px) and (orientation:landscape){
+ #story #convites .pill{padding-inline:9px}
+ #hero .pill b{display:none}
+ #hero .pill{padding-inline:12px}
+ #hero small i,#count + i,.shopbar small i{display:none}
+ #story section{width:47%;left:51%}
+ #story #convites .pill{font-size:12px}
+ #compass{max-width:25vw}
+}

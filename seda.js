@@ -32,7 +32,7 @@ function createSilk(back, front) {
     }
   }
   function render(t, story, shop, px, py, turn, economizar) {
-    const mobile = width < 761
+    const mobile = width<=height && (width<=760 || width/height<=.8)
     const flow = Math.sin(Math.PI*story) + Math.sin(Math.PI*shop)
     const knots = mobile ? mobilePoses : poses
     const points = knots[0].map((point,i) => point.map((v,j) => {
@@ -185,12 +185,12 @@ function animateAir(t,p,sourceX,sourceY){
  air.globalAlpha=1
 }
 
- return ({w,h,escala,t,p,ringX,ringY,flight,unfold,moveX,moveY,position,leve})=>{
+ return ({w,h,escala,t,p,ringX,ringY,flight,unfold,moveX,moveY,position,leve,mobile:vertical})=>{
   if(width!==w||height!==h||densidade!==escala){
    width=w
    height=h
    densidade=escala
-   mobile=width<=760&&height>=width
+   mobile=vertical
    silk.resize(w,h,escala)
    ar.width=w
    ar.height=h

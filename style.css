@@ -93,7 +93,7 @@ textarea{min-height:74px}
 #pointer{pointer-events:none;position:fixed;width:39px;height:39px;background:none;top:0;left:0;z-index:20;display:none;filter:drop-shadow(0 3px 3px #420e1977);transform-origin:25% 25%;translate:-11px -9px}
 #pointer:before{content:'';position:absolute;top:7px;left:9px;width:5px;height:5px;background:white;box-shadow:0 0 2px black;border-radius:50%}
 @media(pointer:fine){body.custom,body.custom *{cursor:none}body.custom textarea,body.custom input{cursor:text}}
-@media(max-width:760px){
+@media(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5){
 header{font-size:13px}nav{gap:12px}.brand{font-size:32px}
 #hero{left:6%;top:15%;translate:0 0}
 h1{font-size:min(15vw,8.2svh);margin:2.4svh 0}
@@ -133,7 +133,7 @@ h1{font-size:min(15vw,8.2svh);margin:2.4svh 0}
 #pointer.dragging{width:90px;height:48px;background:#300919!important;color:white;border-radius:40px;display:grid!important;place-items:center}
 #pointer.dragging:before{display:none}
 #pointer.dragging:after{content:'←    →';white-space:pre}
-@media(max-width:760px){
+@media(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5){
  #story section{top:70%}
  #bloom{top:76%}
  #scroll{bottom:1%;padding:4px;border-radius:30px;background:#27091994}
@@ -144,4 +144,4 @@ h1{font-size:min(15vw,8.2svh);margin:2.4svh 0}
 #bloom.held{filter:drop-shadow(0 0 25px #ffc2aa38)}
 #scrub{position:absolute;right:4%;bottom:4%;font-size:10px;letter-spacing:.15em;color:#ffcbc0;pointer-events:none}
 #story:not([inert]){pointer-events:auto}
-@media(max-width:760px){#scrub{font-size:9px;bottom:2.5%;text-shadow:0 0 4px #220812}}
+@media(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5){#scrub{font-size:9px;bottom:2.5%;text-shadow:0 0 4px #220812}}

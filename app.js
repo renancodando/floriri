@@ -99,10 +99,17 @@ let desiredPosition=0
 function sizeStage(){
  width=document.documentElement.clientWidth
  height=stage.offsetHeight
+ const alturaAnterior=length
  length=sectionHeight()
+ if(alturaAnterior&&length!==alturaAnterior){
+  const antes=scrollPos/alturaAnterior
+  stopSteering()
+  scrollPos=antes*length
+  window.scrollTo(0,scrollPos)
+ }
  ringWidth=engraving.offsetWidth
- mobile=width<=760&&height>=width
- dialSize=mobile?Math.min(width*.72,height*.415):Math.min(width*.34,height*.5)
+ mobile=getComputedStyle(stage).getPropertyValue('--vertical').trim()==='1'
+ dialSize=mobile?Math.min(width*.78,height*.41,Math.max(height*.284,height*.67-218)):Math.min(width*.34,height*.5)
  for(const el of orbit){
   el.style.width=dialSize+'px'
   el.style.height=dialSize+'px'
@@ -193,17 +200,18 @@ function paintScene(t,p,arrival,unfold){
  const flight=between(p,.015,.37)
  const dissolve=between(p,.20,.37)
  const sway=reduced?0:.62*Math.sin(t*.76)+.29*Math.sin(t*1.31+2.8)+.19*Math.sin(t*.43)
- const heroX=mobile?.565:.702
- const heroY=mobile?.735:.555
+ const heroX=mobile?.556:.725
+ const heroY=mobile?.735:.56
  const sceneX=mobile?.5:.264
- const sceneY=mobile?.263:.54
- const dialY=mobile?.414:.425
+ const sceneY=mobile?Math.max(.262,.17+62/height):.54
+ const dialY=mobile?Math.min(.46,.39+22/height):.425
  const s=Math.sin(Math.PI*flight)
  const x=mix(heroX,sceneX,flight)*width+(moveX-.5)*22
  const y=(mix(heroY,sceneY-.03,flight)-.06*s)*height+(moveY-.5)*13+sway*5
  if(dissolve<1){
   openRose(t,p)
-  const scale=.965+.125*s-.765*dissolve
+  const escalaInicial=mobile?.944:Math.min(.965,.89+.075*(width/height-1.23))
+  const scale=escalaInicial+.125*s-.765*dissolve
   bloom.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+(sway*1.5-14*s+(moveX-.5)*3)+'deg) scale('+scale+')'
  }
  setVisible(bloom,1-dissolve)
@@ -216,7 +224,7 @@ function paintScene(t,p,arrival,unfold){
  engraving.style.transform='translate3d('+ringX+'px,'+ringY+'px,0) scale('+ringScale+') rotate('+rotation+'deg)'
  engraving.style.opacity=.49+.32*s
  engraving.classList.toggle('ink',p>.798)
- if(!reduced)desenharCena({w:width,h:height,escala:leve?1:devicePixelRatio,t,p,ringX,ringY,flight,unfold,moveX,moveY,position,leve})
+ if(!reduced)desenharCena({w:width,h:height,escala:leve?1:devicePixelRatio,t,p,ringX,ringY,flight,unfold,moveX,moveY,position,leve,mobile})
  return {sceneX,sceneY,dialY}
 }
 function updateProduct(index){
