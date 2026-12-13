@@ -16,6 +16,7 @@ let anteriorGuia = 0
 let quadroGuia = 0
 let arrastando = null
 let transicaoGuia
+let valorDesenhado
 const hastes = []
 const laco = $('#laco')
 const telaFlores = $('#flores')
@@ -81,6 +82,8 @@ function desenharLeque(valor) {
   const fracao = clamp(valor / 2)
   const quantidade =
     mix(loja.hastes[0], loja.hastes[1], clamp(valor)) + clamp(valor - 1) * (loja.hastes[2] - loja.hastes[1])
+  if (valorDesenhado === valor) return
+  valorDesenhado = valor
   const lado = telaFlores.width
   pintura.clearRect(0, 0, lado, lado)
   for (let i = hastes.length - 1; i >= 0; i--) {
@@ -133,7 +136,7 @@ function escolher(valor) {
     $('#personalizarGuia span').textContent =
       modelo.nome + ' ' + loja.tamanhos[tamanho] + ' · R$ ' + modelo.precos[tamanho]
   }
-  if (reduced) {
+  if (reduced || !guia.open) {
     abertura = +medida.value
     desenharLeque(abertura)
   } else if (!quadroGuia && abertura !== +medida.value) {
@@ -165,19 +168,33 @@ medida.onkeydown = (evento) => {
 const origemGuia = $('#saiba')
 origemGuia.hidden = !modelo
 const posesGuia = [
-  { opacity: 0, transform: 'translateY(8px) scale(.978)' },
+  { opacity: 0.22, transform: 'translateY(10px)' },
   { opacity: 1, transform: 'none' },
 ]
 
-origemGuia.addEventListener('pointerenter', montarGuia, { once: true })
-origemGuia.addEventListener('focus', montarGuia, { once: true })
+function prepararGuia() {
+  if (!modelo || guia.open) return
+  montarGuia()
+  const lado = Math.round(
+    Math.min(1080, innerHeight * 0.77 * devicePixelRatio, innerWidth * devicePixelRatio),
+  )
+  if (telaFlores.width !== lado) {
+    telaFlores.width = telaFlores.height = lado
+    valorDesenhado = undefined
+  }
+  if (valorDesenhado !== tamanho) escolher(tamanho)
+}
+function anteciparGuia() {
+  if (window.requestIdleCallback) requestIdleCallback(prepararGuia, { timeout: 800 })
+  else setTimeout(prepararGuia, 180)
+}
+window.addEventListener('scroll', anteciparGuia, { once: true, passive: true })
+origemGuia.addEventListener('pointerenter', prepararGuia, { once: true })
+origemGuia.addEventListener('focus', prepararGuia, { once: true })
 origemGuia.onclick = () => {
   if (guia.open) return
   stopSteering()
-  montarGuia()
-  if (!reduced) desenharLeque(tamanho)
-  abertura = tamanho
-  escolher(tamanho)
+  prepararGuia()
   guia.showModal()
   guia.scrollTop = 0
   if (!reduced) {
