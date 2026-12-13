@@ -21,11 +21,12 @@
 #arranjo::before,#arranjo::after {content:'';position:absolute;inset:3%;border-radius:50%;border:1px solid #ffc9984d;pointer-events:none}
 #arranjo::after {inset:6%;background:repeating-conic-gradient(#eac29b88 0deg .22deg,transparent .22deg 4deg);mask-image:radial-gradient(circle, transparent 67%,black 67%);border:0}
 #hastes,#flores {position:absolute;inset:0;pointer-events:none}
-#hastes i,#flores i {position:absolute;display:block;left:50%;will-change:transform}
+#hastes i {position:absolute;display:block;left:50%;will-change:transform}
 #hastes i {bottom:36%;width:.8%;height:44%;transform-origin:bottom center;background:linear-gradient(90deg,#26411d,#889449 50%,#3a511e);translate:-50% 0;box-shadow:0 1px 2px #1a0a0c96}
 #hastes i::before {content:'';position:absolute;top:99%;width:100%;height:57%;background:inherit}
 #hastes i::after {content:'';position:absolute;top:23%;width:8cqw;height:16cqw;transform-origin:bottom left;border-radius:100% 0 100% 0;background:linear-gradient(56deg,#162817,#64733a 49%,#b1b25e 50%,#475833 52%,#182519);rotate:var(--folha)}
-#flores i {top:0;width:20%;aspect-ratio:1;translate:-50% -50%;filter:drop-shadow(0 5px 6px #23071587)}
+#flores {width:100%;height:100%}
+#guia::backdrop {animation:none;background:transparent}
 #laco {position:absolute;top:61%;left:46%;width:8%;height:6%;background:linear-gradient(120deg,#72233e,#ff928e,#8a2338);border-radius:28%;rotate:6deg;box-shadow:0 3px 6px #1c061080}
 #laco::before,#laco::after {content:'';position:absolute;width:148%;height:115%;bottom:40%;background:linear-gradient(145deg,#88263b,#ed8180 27%,#812239 55%,#400d22);border-radius:36% 100% 10% 72%;right:88%;rotate:5deg}
 #laco::after {left:88%;scale:-1 1;rotate:-5deg}

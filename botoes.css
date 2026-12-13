@@ -165,5 +165,3 @@
 }
 #pointer .corola {transition:scale .38s var(--ease),translate .38s var(--ease)}
 #pointer.sobre-controle .corola {scale:.45;translate:-8px 18px}
-#flores i:nth-child(3n+1) {filter:drop-shadow(-2px 5px 6px #23071598) brightness(1.12)}
-#flores i:nth-child(4n+2) {filter:drop-shadow(2px 5px 6px #23071598) brightness(.88)}
