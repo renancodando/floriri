@@ -146,3 +146,10 @@ dialog:not(#guia)::backdrop{background:#210313b3}
  #inside .visual[data-modo=buque]{padding-right:max(82px,23%)}
  #inside #prever{right:8px;bottom:8px}
 }
+.cart strong{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+#summary{display:grid;gap:10px;padding-bottom:0;border-bottom:0}
+#summary .row{align-items:baseline;gap:10px}
+#summary strong{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#inside #summary p{color:#75384b;line-height:1.42;font-size:14px;padding:0 1em;border-left:2px solid #dc9287}
+#summary .row:last-child{padding-top:12px;border-top:1px dashed #a67b78;font:italic 28px/1.2 Moda;letter-spacing:-.035em}
+#summary .row:last-child strong{font:inherit;color:#7e1533}

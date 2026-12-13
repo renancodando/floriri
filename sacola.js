@@ -164,15 +164,23 @@ function bag(){
   $('#find').onclick=()=>{dialog.close();go(2)}
   return
  }
- const subtotal=cart.reduce((sum,p)=>sum+p.price*p.qty,0)
+ const subtotal=()=>cart.reduce((sum,p)=>sum+p.price*p.qty,0)
  const fee=()=>pickup?0:/^[0-9]{8}$/.test(cep)?loja.frete:null
- modal(produto(cart[0].i),cabecalhoPedido(1)+'<h2>Sua sacola</h2><div class="cart">'+cart.map(p=>'<div class="row">'+produto(p.i)+'<span>'+catalogo[p.i].nome+' · '+sizes[p.size]+'</span><div><button aria-label="Diminuir">−</button>'+p.qty+'<button aria-label="Aumentar">+</button></div>R$ '+p.qty*p.price+'</div>').join('')+'</div><div class="envio"><button class="choice" id="delivery">Entrega</button> <button class="choice" id="pickup">Retirada</button></div><div class="row destino"><label id="zip">CEP<input inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label><label>Data<input type="date"></label></div><p id="shipping" aria-live="polite"></p><button class="pill" id="review"><span></span><b>→</b></button><p id="error" role="alert" hidden></p>',catalogo[cart[0].i].fundo,'sacola')
+ modal(produto(cart[0].i),cabecalhoPedido(1)+'<h2>Sua sacola</h2><div class="cart">'+cart.map(p=>'<div class="row">'+produto(p.i)+'<span>'+catalogo[p.i].nome+' · '+sizes[p.size]+'</span><div><button aria-label="Diminuir">−</button><output>'+p.qty+'</output><button aria-label="Aumentar">+</button></div><strong>R$ '+p.qty*p.price+'</strong></div>').join('')+'</div><div class="envio"><button class="choice" id="delivery">Entrega</button> <button class="choice" id="pickup">Retirada</button></div><div class="row destino"><label id="zip">CEP<input inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label><label>Data<input type="date"></label></div><p id="shipping" aria-live="polite"></p><button class="pill" id="review"><span></span><b>→</b></button><p id="error" role="alert" hidden></p>',catalogo[cart[0].i].fundo,'sacola')
  $$('.cart button').forEach((b,i)=>b.onclick=()=>{
   const j=Math.floor(i/2)
   cart[j].qty+=i%2?1:-1
-  if(!cart[j].qty)cart.splice(j,1)
+  if(!cart[j].qty){
+   cart.splice(j,1)
+   update()
+   bag()
+   return
+  }
   update()
-  bag()
+  const linha=b.closest('.row')
+  linha.querySelector('output').textContent=cart[j].qty
+  linha.querySelector('strong').textContent='R$ '+cart[j].price*cart[j].qty
+  calculate()
  })
  const field=$('#zip input'),day=$('input[type=date]')
  day.min=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date())
@@ -186,7 +194,7 @@ function bag(){
   $('#pickup').classList.toggle('active',pickup)
   $('#delivery').classList.toggle('active',!pickup)
   $('#shipping').textContent=pickup?'Retirada gratuita no ateliê':fee()===null?'Digite o CEP para simular o frete':'Frete simulado em São Paulo · R$ '+loja.frete
-  $('#review span').textContent=fee()===null?'Subtotal · R$ '+subtotal+' + frete':'Revisar pedido · R$ '+(subtotal+fee())
+  $('#review span').textContent=fee()===null?'Revisar · R$ '+subtotal()+' + frete':'Revisar pedido · R$ '+(subtotal()+fee())
   $('#error').hidden=true
  }
  field.oninput=()=>{cep=field.value.replace(/\D/g,'').slice(0,8);calculate()}
@@ -200,12 +208,44 @@ function bag(){
    ;(fee()===null?field:day).focus()
    return
   }
-  const text=['Olá, Dália! Quero confirmar meu pedido.',...cart.map(p=>p.qty+' × '+catalogo[p.i].nome+' ('+sizes[p.size]+') · R$ '+p.price*p.qty+(p.msg?'\nCartão '+p.paper+': '+p.msg:'')),(pickup?'Retirada':'Entrega no CEP '+field.value)+' em '+date.split('-').reverse().join('/'),'Frete R$ '+fee()+' · Total R$ '+(subtotal+fee())].join('\n')
-  modal(cartao(),cabecalhoPedido(2)+'<h2>Tudo certo?</h2><div id="summary"></div><button id="edit">Editar sacola</button><a target="_blank" rel="noopener" class="pill">Abrir WhatsApp <b>→</b></a><p>Confira a mensagem no WhatsApp antes de enviar. O ateliê confirma a disponibilidade.</p>',cart[0].color,'revisao')
+  const entrega=(pickup?'Retirada':'Entrega no CEP '+field.value)+' em '+date.split('-').reverse().join('/')
+  const itens=cart.map(p=>({
+   nome:p.qty+' × '+catalogo[p.i].nome+' ('+sizes[p.size]+')',
+   preco:'R$ '+p.price*p.qty,
+   bilhete:p.msg?'Cartão '+p.paper+': '+p.msg:''
+  }))
+  const frete='R$ '+fee()
+  const total='R$ '+(subtotal()+fee())
+  const text=['Olá, Dália! Quero confirmar meu pedido.',
+   ...itens.map(item=>item.nome+' · '+item.preco+(item.bilhete?'\n'+item.bilhete:'')),
+   entrega,'Frete '+frete+' · Total '+total
+  ].join('\n')
+  modal(cartao(),cabecalhoPedido(2)+'<h2>Tudo certo?</h2><div id="summary"></div><button id="edit">Editar sacola</button><a target="_blank" rel="noopener" class="pill">Abrir WhatsApp <b>→</b></a><p>Confira a mensagem no WhatsApp antes de enviar. O ateliê confirma a disponibilidade.</p>',catalogo[cart[0].i].fundo,'revisao')
   formarCorola($('.marca-rosa'),3)
   $('.note').style.background=cart.find(p=>p.msg)?.color||'#fff8ea'
   $('.note > span').textContent=cart.find(p=>p.msg)?.msg||'Com carinho, Dália'
-  $('#summary').textContent=text
+  const resumo=$('#summary')
+  function linha(rotulo,valor){
+   const faixa=document.createElement('div')
+   faixa.className='row'
+   const titulo=document.createElement('span')
+   titulo.textContent=rotulo
+   const preco=document.createElement('strong')
+   preco.textContent=valor
+   faixa.append(titulo,preco)
+   resumo.append(faixa)
+  }
+  for(const item of itens){
+   linha(item.nome,item.preco)
+   if(item.bilhete){
+    const bilhete=document.createElement('p')
+    bilhete.textContent=item.bilhete
+    resumo.append(bilhete)
+   }
+  }
+  linha(entrega,'')
+  linha('Frete',frete)
+  linha('Total',total)
   $('#edit').onclick=bag
   $('dialog a').href=linkPedido(text)
  }

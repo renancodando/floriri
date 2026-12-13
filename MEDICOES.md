@@ -59,3 +59,11 @@ Com animações ativas, a duração do evento de clique em “Saiba mais” foi 
 | Celular emulado | 72 ms | 32, 32, 32 e 32 ms |
 
 O guia passou de 459 para 45 elementos descendentes. Foram conferidos arraste do buquê, fechamento durante a entrada, tecla Escape, retorno à posição de leitura e revisão do pedido de um Carmim P. Também foi testado o Carmim G por teclado em 1280 × 720, 390 × 844 e 320 × 568.
+
+## Interface por ocasião e revisão do pedido
+
+Na rodada de refinamento visual, a versão de referência b4d4022 marcou 84/100 em desempenho no Lighthouse mobile. Após transferir a brisa para CSS e evitar recálculos em repouso, uma execução marcou 95/100. A última execução, já com a revisão discriminada dos valores, marcou 88/100 em desempenho, 100/100 em acessibilidade, LCP de 2,22 s e CLS de 0. A meta de desempenho superior a 90 não se sustentou em todas as execuções.
+
+No fluxo com toque emulado em 390 × 844, o tempo registrado para “Saiba mais” passou de 256 para 152 ms após a preparação antecipada do guia. O INP do fluxo até a revisão foi de 184 ms nessa execução, anterior ao último ajuste da apresentação dos totais.
+
+Foram testadas a escolha por ocasião, a dedicatória opcional, a personalização, a alteração das quantidades e a geração da mensagem para o WhatsApp. Para um Carmim G, a revisão mostrou R$ 279 na retirada e R$ 299 com o frete simulado de R$ 20. A conferência final dos totais incluiu 320 × 480, 390 × 844 e 1366 × 768. Nenhuma mensagem foi enviada. Os testes usaram Chromium com telas emuladas.
