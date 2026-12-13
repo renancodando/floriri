@@ -19,6 +19,7 @@ update()
 function modal(left,right,color='#f6d6d1',etapa=''){
  dialog.dataset.etapa=etapa
  inside.innerHTML='<div class="visual" style="background:'+color+'">'+left+'</div><div class="form">'+right+'</div>'
+ bordarBotoes(inside)
  dialog.setAttribute('aria-label',$('.form h2').textContent)
  dialog.append(pointer)
  if(!dialog.open){
@@ -75,7 +76,7 @@ function detail(i,tamanhoInicial=1,dedicatoria=''){
  let paper=0
  const price=()=>item.precos[size]
  const dims=item.dimensoes||opcoesPadrao
- modal(produto(i),'<small>'+(item.tipo||'BUQUÊ')+' <i></i> '+numero(i+1)+'</small><h2>'+item.nome+'</h2><p>'+item.flores+'</p><div id="sizes">'+sizes.map(s=>'<button class="choice">'+s+'</button>').join('')+'</div><p id="height"></p><div id="papers"><span>Cartão · Marfim</span>'+papers.map((name,k)=>'<button aria-label="'+name+'" class="swatch" style="--swatch:'+colors[k]+'"></button>').join('')+'</div><textarea aria-label="Dedicatória" maxlength="160" placeholder="Escreva uma dedicatória (opcional)"></textarea><button class="pill" id="add"></button>',item.fundo)
+ modal(produto(i),'<small>'+(item.tipo||'BUQUÊ')+' <i></i> '+numero(i+1)+'</small><h2>'+item.nome+'</h2><p>'+item.flores+'</p><div id="sizes">'+sizes.map(s=>'<button class="choice">'+s+'</button>').join('')+'</div><p id="height"></p><div id="papers"><span>Cartão · Marfim</span>'+papers.map((name,k)=>'<button aria-label="'+name+'" class="swatch" style="--swatch:'+colors[k]+'"></button>').join('')+'</div><textarea aria-label="Dedicatória" maxlength="160" placeholder="Escreva uma dedicatória (opcional)"></textarea><button class="pill" id="add"><span></span><b>+</b></button>',item.fundo)
  function resize(){
   $$('#sizes button').forEach((b,j)=>{
    b.classList.toggle('active',j===size)
@@ -84,7 +85,7 @@ function detail(i,tamanhoInicial=1,dedicatoria=''){
   })
   $('#height').textContent=dims[size]
   $('.visual .product').style.transform='scale('+(.78+size*.16)+') rotate('+(size-1)*7+'deg)'
-  $('#add').innerHTML='Adicionar · R$ '+price()+' <b>+</b>'
+  $('#add span').textContent='Adicionar · R$ '+price()
  }
  resize()
  const note=$('textarea')
@@ -128,13 +129,13 @@ function detail(i,tamanhoInicial=1,dedicatoria=''){
 $('#basket').onclick=bag
 function bag(){
  if(!cart.length){
-  modal(produto(0),'<h2>Sacola vazia</h2><button class="pill" id="find">Escolher flores →</button>')
+  modal(produto(0),'<h2>Sacola vazia</h2><button class="pill" id="find">Escolher flores <b>→</b></button>')
   $('#find').onclick=()=>{dialog.close();go(2)}
   return
  }
  const subtotal=cart.reduce((sum,p)=>sum+p.price*p.qty,0)
  const fee=()=>pickup?0:/^[0-9]{8}$/.test(cep)?loja.frete:null
- modal(produto(cart[0].i),'<h2>Sua sacola</h2><div class="cart">'+cart.map(p=>'<div class="row">'+produto(p.i)+'<span>'+catalogo[p.i].nome+' · '+sizes[p.size]+'</span><div><button aria-label="Diminuir">−</button>'+p.qty+'<button aria-label="Aumentar">+</button></div>R$ '+p.qty*p.price+'</div>').join('')+'</div><div><button class="choice" id="delivery">Entrega</button> <button class="choice" id="pickup">Retirada</button></div><div class="row"><label id="zip">CEP<input inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label><label>Data<input type="date"></label></div><p id="shipping"></p><button class="pill" id="review"></button><p id="error" role="alert" hidden></p>',catalogo[cart[0].i].fundo)
+ modal(produto(cart[0].i),'<h2>Sua sacola</h2><div class="cart">'+cart.map(p=>'<div class="row">'+produto(p.i)+'<span>'+catalogo[p.i].nome+' · '+sizes[p.size]+'</span><div><button aria-label="Diminuir">−</button>'+p.qty+'<button aria-label="Aumentar">+</button></div>R$ '+p.qty*p.price+'</div>').join('')+'</div><div><button class="choice" id="delivery">Entrega</button> <button class="choice" id="pickup">Retirada</button></div><div class="row"><label id="zip">CEP<input inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label><label>Data<input type="date"></label></div><p id="shipping"></p><button class="pill" id="review"><span></span><b>→</b></button><p id="error" role="alert" hidden></p>',catalogo[cart[0].i].fundo)
  $$('.cart button').forEach((b,i)=>b.onclick=()=>{
   const j=Math.floor(i/2)
   cart[j].qty+=i%2?1:-1
@@ -152,7 +153,7 @@ function bag(){
   $('#pickup').classList.toggle('active',pickup)
   $('#delivery').classList.toggle('active',!pickup)
   $('#shipping').textContent=pickup?'Retirada gratuita no ateliê':fee()===null?'Digite o CEP para simular o frete':'Frete simulado em São Paulo · R$ '+loja.frete
-  $('#review').innerHTML='Revisar pedido · R$ '+(subtotal+fee())+' <b>→</b>'
+  $('#review span').textContent='Revisar pedido · R$ '+(subtotal+fee())
   $('#error').hidden=true
  }
  field.oninput=()=>{cep=field.value.replace(/\D/g,'').slice(0,8);calculate()}

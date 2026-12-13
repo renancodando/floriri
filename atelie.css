@@ -1,0 +1,94 @@
+/* Dália · RNCWEB */
+header .brand{display:flex;align-items:center;gap:.17em}
+.brand svg{width:.92em;color:var(--silk);transition:transform .6s var(--ease)}
+header.light .brand svg{color:#9c3a4e}
+.brand:hover svg,.brand:focus-visible svg{transform:rotate(-12deg) translateY(-.05em)}
+nav button,#basket{min-height:44px}
+#basket{display:flex;align-items:center;gap:8px}
+#basket svg{width:20px}
+#basket span{margin:0}
+#som i{scale:1 .55}
+#som i:nth-child(2){scale:1 .84}
+#som i:nth-child(3){scale:1 .4}
+#som[aria-pressed=true] i{scale:1}
+#hero h1{letter-spacing:-.07em}
+#hero h1 em{background:linear-gradient(112deg,#ffddc0,#ffafa7 65%,#f5a58c);background-clip:text;-webkit-background-clip:text;color:transparent}
+#hero h1 span:last-child{width:fit-content;position:relative}
+#arabesco{position:absolute;left:-8%;top:90%;width:138%;stroke:url(#ouro);stroke-width:1.45;stroke-dasharray:1;stroke-dashoffset:1;overflow:visible;pointer-events:none}
+#arabesco path+path{stroke-width:.92}
+#hero h1{margin-bottom:max(.44em,5svh)}
+#atalhos .fita{letter-spacing:.01em}
+.selo .fio{position:absolute;inset:-19%;width:138%;color:#ffdda7;transform:rotate(calc(var(--desvio-x)*27deg))}
+.fio path{stroke-dasharray:1;stroke-dashoffset:.91;transition:stroke-dashoffset .9s var(--ease)}
+.fio path+path{stroke-dashoffset:-.93}
+.fita:is([data-tensao],:focus-visible,:active) .fio path{stroke-dashoffset:0}
+#ocasioes .envelope{box-shadow:0 4px 8px #22091b55}
+#ocasioes .envelope::before{background:linear-gradient(34deg,#ffdfbd 47%,#d38e75 49%,#f4baa3 51%)}
+#scroll span{border-radius:52% 48% 48% 52%/68% 68% 32% 32%;border-color:#ffc793a6;transition:border-radius .45s,translate .45s var(--ease)}
+#scroll:is(:hover,:focus-visible) span{border-radius:50% 50% 55% 45%/30% 30% 70% 70%;translate:0 5px}
+#scroll,#scrub{color:#fbd8b4}
+#scroll{font-size:clamp(10px,.82vw,14px)}
+#scrub{font-size:clamp(10px,.76vw,14px)}
+#prev,#next{
+ color:#64142b;background:linear-gradient(130deg,#fffcf3af,#fff5e684);
+ border:1px solid #8b3d4560;
+ border-radius:60% 40% 65% 35% / 45% 39% 61% 55%;
+}
+#prev{border-radius:40% 60% 35% 65% / 39% 45% 55% 61%}
+#prev::after,#next::after{content:"";position:absolute;inset:4px;border:1px solid #ae6b5f55;border-radius:inherit;transition:rotate .5s var(--ease)}
+#prev:is(:hover,:focus-visible)::after,#next:is(:hover,:focus-visible)::after{rotate:75deg}
+#scroll,#basket,.fita,.pill{touch-action:manipulation}
+body.custom dialog,body.custom dialog *{cursor:auto}
+body.custom dialog :is(button,a),body.custom dialog :is(button,a) *{cursor:pointer}
+body.custom dialog :is(textarea,input){cursor:text}
+body.custom dialog #pointer{display:none!important}
+#story #convites{align-items:center}
+#story #saiba b{border:1px solid #ffddad70;border-radius:40% 60% 50% 50%;width:1.4em;height:1.4em;line-height:1}
+#story #saiba:is(:hover,:focus-visible) b {rotate:90deg;color:#ffcd9a}
+@media(min-aspect-ratio:21/10){
+ #hero{left:11%}
+ #hero h1{font-size:15.6svh}
+ #scroll{left:11%}
+}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ #hero{left:7%;top:max(13%,calc(var(--head) + 14px))}
+ #hero h1{font-size:min(16.5vw,8.05svh);margin-top:2svh;margin-bottom:.48em}
+ #hero h1 span:nth-child(3){margin-left:1.04em}
+ #scroll,#scrub{font-size:clamp(8px,1.9vw,12px)}
+ #scroll{background:transparent}
+ #scroll span{width:33px;height:33px}
+ #scrub{bottom:3.2%}
+ #hero .fita{font-size:clamp(13px,3.5vw,17px);--altura:clamp(41px,11.8vw,60px)}
+ #ocasioes:not([hidden]){font-size:clamp(12px,3.15vw,16px)}
+ #basket{gap:4px}
+ .brand svg{width:.78em}
+ header{padding-inline:4%}
+ nav{gap:10px}
+}
+@media(max-width:480px){
+ .brand svg{display:none}
+ #basket{font-size:0;gap:0;min-width:44px;justify-content:center}
+ #basket span{margin:0;position:absolute;right:-4px;top:1px;font-size:11px;width:18px;height:18px}
+ #basket{position:relative}
+ #basket svg{width:23px}
+ .utilidades{gap:1px}
+ #hero{max-width:91%}
+}
+@media(max-height:600px) and (orientation:portrait){
+ #hero{top:calc(var(--head) + 9px)}
+ #hero h1{margin-top:7px;font-size:min(15vw,7.45svh)}
+ #scrub{bottom:2.3%}
+}
+@media(max-width:366px){
+ nav{gap:7px;font-size:12px}
+ #hero .fita{--altura:40px;font-size:12px}
+ #atalhos{gap:18px}
+ #scroll{letter-spacing:.09em}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #hero h1{margin-block:8px 16px}
+ #hero .fita{--altura:38px;font-size:12px;gap:12px}
+ #atalhos{gap:15px}
+ #scrub{font-size:9px}
+}
+@media(forced-colors:active){#hero h1 em{color:CanvasText}}

@@ -1,5 +1,5 @@
 @media(prefers-reduced-motion:no-preference) {
- [data-tensao] {
+ :is(#basket,.brand,nav button,#scroll)[data-tensao] {
    translate:calc(3px * var(--desvio-x)) calc(2px * var(--desvio-y));
    rotate:calc(var(--desvio-x) * 1.2deg);
  }
@@ -23,7 +23,7 @@
    opacity:calc(.14 + var(--pressao)*.4);
    clip-path:inset(0);
  }
- .pill[data-tensao] b {
+ .pill:not(.bordada)[data-tensao] b {
    translate:calc(var(--desvio-x)*5px) calc(var(--desvio-y)*4px);
    border-radius:30% 72% 38% 76%!important;
    rotate:calc(-26deg + var(--desvio-x)*25deg);
@@ -165,3 +165,63 @@
 }
 #pointer .corola {transition:scale .38s var(--ease),translate .38s var(--ease)}
 #pointer.sobre-controle .corola {scale:.45;translate:-8px 18px}
+
+/* Os contornos respondem à posição da mão sem deslocar o alvo. */
+:is(#story,#shop,dialog) .pill.bordada {
+ --ouro:#ffdfab;
+ --pressao:0;
+ --desvio-x:0;
+ --desvio-y:0;
+ --diametro:clamp(37px,5.7svh,49px);
+ position:relative;
+ border-radius:28px 8px 28px 8px;
+ min-height:calc(var(--diametro) + 12px);
+ padding:5px 9px 5px 25px;
+ isolation:isolate;
+ box-shadow:inset 0 0 0 1px #fff1cd47,0 6px 16px #48132a12;
+ background:linear-gradient(112deg,#3b0b20 5%,#67132d 51%,#400b20 89%);
+ color:#fff7e9;
+ transition:border-radius .45s var(--ease);
+}
+:is(#story,#guia) .pill.bordada {
+ --ouro:#791936;
+ color:#3e0a1e;
+ background:linear-gradient(114deg,#ffe2c3,#fff6e4 40%,#ffdfc8);
+}
+:is(#story,#shop,dialog) .bordada b {
+ position:relative;display:grid;place-items:center;flex:none;
+ width:var(--diametro);height:var(--diametro);
+ background:none;color:var(--ouro);font:normal calc(var(--diametro)*.5)/1 Arial,sans-serif;
+ pointer-events:none;
+}
+.bordado {position:absolute;inset:-3%;width:106%;height:106%;overflow:visible}
+.bordado path:first-child {opacity:.63}
+.bordado path:nth-child(2) {transform:rotate(22.5deg);stroke-dasharray:1;stroke-dashoffset:.83}
+.bordada::before {
+ content:"";position:absolute;inset:4px;border:1px solid var(--ouro);
+ opacity:.37;border-radius:inherit;pointer-events:none;
+}
+.bordada::after{display:none}
+@media(prefers-reduced-motion:no-preference) {
+ .bordado,.bordado path {transition:transform .74s var(--ease),stroke-dashoffset .65s var(--ease)}
+ .bordada b{translate:calc(var(--desvio-x)*2px) calc(var(--desvio-y)*2px)}
+ :is(#story,#shop,dialog) .bordada:is([data-tensao],:focus-visible) {
+   border-radius:8px 28px 8px 28px;
+ }
+ .bordada:is([data-tensao],:focus-visible) .bordado {
+   transform:rotate(calc(95deg + var(--desvio-x)*37deg)) scale(calc(1.18 - .29*var(--pressao)));
+ }
+ .bordada:is([data-tensao],:focus-visible) .bordado path:nth-child(2) {stroke-dashoffset:0;transform:rotate(-68deg)}
+ .bordada:is([data-tensao],:focus-visible)::before {opacity:.76}
+ .bordada:is([data-tensao],:focus-visible) b {rotate:0}
+}
+@media(max-width:760px),(max-height:560px){
+ :is(#story,#shop,dialog) .pill.bordada{--diametro:34px;padding-inline:18px 8px;gap:12px}
+ #story #convites .pill.bordada{padding-inline:15px 8px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ :is(#story,#shop,dialog) .pill.bordada{--diametro:29px;min-height:39px}
+}
+@media(max-width:365px){
+ #story #convites .pill.bordada{padding-inline:14px}
+}

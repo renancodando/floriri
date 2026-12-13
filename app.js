@@ -51,6 +51,7 @@ bloom.onkeydown=e=>{
 }
 bloom.onblur=()=>{if(porTeclado)devolverFlor()}
 const rosa=criarRosa(bloom)
+const arabesco=$('#arabesco')
 
 const pointer=$('#pointer'),dialog=$('dialog'),inside=$('#inside')
 let mx=.5,my=.5,moveX=.5,moveY=.5,hover=false,lastFrame=-1
@@ -190,6 +191,7 @@ function openRose(t,p){
  if(!scrub&&retorno===1)resumeAt=0
  if(Math.round(lastFrame*100)!==Math.round(progress*100)){
   bloom.setAttribute('aria-valuenow',Math.round(progress*100))
+  arabesco.style.strokeDashoffset=1-progress
  }
  lastFrame=progress
  rosa(progress,passoRosa,t,reduced?.5:moveX,reduced?.5:moveY)
@@ -262,7 +264,7 @@ function updateProduct(index){
  $('#count').textContent=numero(index+1)+' / '+numero(catalogo.length)
  $('#caption h2').textContent=item.nome
  $('#caption p').textContent=item.flores
- $('#select').innerHTML='Personalizar · R$ '+item.precos[1]+' <b>→</b>'
+ $('#select span').textContent='Personalizar · R$ '+item.precos[1]
  dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',index===i))
 }
 function paintShop(t,p,arrival,unfold,show,pose){
@@ -398,14 +400,14 @@ window.addEventListener('pointermove',e=>{
  mx=e.clientX/innerWidth
  my=e.clientY/innerHeight
  hover=!!e.target.closest('button,a')
- const custom=!painelGuia.open&&!reduced&&!e.target.matches('input,textarea')
+ const custom=!painelGuia.open&&!dialog.open&&!reduced&&!e.target.matches('input,textarea')
  document.body.classList.toggle('custom',custom)
  pointer.style.display=custom?'block':'none'
  if(custom)atualizarPonteiro(time())
  pointer.classList.toggle('sobre-controle',hover)
 })
 document.addEventListener('pointerdown',e=>{
- if(reduced||e.target.matches('textarea,input'))return
+ if(reduced||dialog.open||painelGuia.open||e.target.closest('button,a,textarea,input'))return
  for(let i=0;i<8;i++){
   const petal=document.createElement('i')
   const a=i*.7854

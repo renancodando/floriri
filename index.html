@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="guia.css">
 <link rel="stylesheet" href="botoes.css">
 <link rel="stylesheet" href="ocasioes.css">
+<link rel="stylesheet" href="atelie.css">
 <script defer src="midia.js"></script>
 <script defer src="catalogo.js"></script>
 <script defer src="botanica.js"></script>
@@ -26,10 +27,13 @@
 <script defer src="ocasioes.js"></script>
 <header>
 <nav><button data-page="1">O ateliê</button><button data-page="2">Buquês</button></nav>
-<button class="brand" data-page="0">Dália</button>
+<button class="brand" data-page="0" aria-label="Dália, início">
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<path d="M24 41C9 26 21 10 24 5Q39 24 24 41ZM24 41C9 38 6 23 7 12Q21 15 24 41ZM24 41C39 38 42 23 41 12Q27 15 24 41ZM24 41C8 41 4 34 1 24Q17 26 24 41ZM24 41C40 41 44 34 47 24Q31 26 24 41Z"/>
+</svg>Dália</button>
 <div class="utilidades">
 <button id="som" aria-label="Música ambiente" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button>
-<button id="basket">Sacola <span>0</span></button>
+<button id="basket"><svg viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16l1.7 15H2.3L4 8Z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/></svg>Sacola <span>0</span></button>
 </div>
 <i id="progress"></i>
 </header>
@@ -45,12 +49,16 @@
 <small id="scrub"></small>
 <section id="hero">
 <small>ATELIÊ FLORAL <i></i> SÃO PAULO</small>
-<h1><span>Flores que</span><span><em>falam</em> por</span><span>você.</span></h1>
+<h1><span>Flores que</span><span><em>falam</em> por</span><span>você.<svg id="arabesco" aria-hidden="true" viewBox="0 0 320 50" fill="none" stroke-linecap="round">
+<defs><linearGradient id="ouro"><stop stop-color="#ff977b"/><stop offset=".45" stop-color="#ffebbe"/><stop offset="1" stop-color="#e89c79"/></linearGradient></defs>
+<path pathLength="1" d="M4 40C68 18 154 13 216 25S284 41 296 31C307 19 286 9 269 20S241 45 205 43Q185 42 171 35"/>
+<path pathLength="1" d="M25 38Q133 13 226 29C256 35 275 22 291 8M291 8Q312 8 316 1Q302 -1 291 8ZM281 16Q282 6 275 4Q274 14 281 16Z"/>
+</svg></span></h1>
 <div id="atalhos">
 <button class="fita" data-page="2">
   <span class="cetim" aria-hidden="true"></span>
   <span class="convite">Escolher um buquê</span>
-  <span class="selo" aria-hidden="true"><span class="corola"></span><span class="seta"></span></span>
+  <span class="selo" aria-hidden="true"><svg class="fio" viewBox="-76 -76 152 152" fill="none" stroke="currentColor" stroke-width="1"><path pathLength="1" d="M-62 16C-68-46 9-68 48-29C86 8 36 63 -1 56C-53 46-62-7-30-36Q-5-57 32-60"/><path pathLength="1" d="M-66-15C-58 18-43 63 6 62C74 58 81-45 14-53Q-31-60-52-19"/></svg><span class="corola"></span><span class="seta"></span></span>
 </button>
 <button id="ocasioes" aria-haspopup="dialog">
   <span class="envelope" aria-hidden="true"><i></i></span>
@@ -81,7 +89,7 @@
 <button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Próximo">→</button>
 <small id="dragHint"><b>← →</b> ARRASTE PARA EXPLORAR</small>
 <div id="compass" role="group" aria-label="Escolher por cor"></div>
-<div id="caption"><h2></h2><p></p><button class="pill" id="select"></button></div>
+<div id="caption"><h2></h2><p></p><button class="pill" id="select"><span></span><b>→</b></button></div>
 </div>
 <div id="collection" hidden><h2>Todos os <em>buquês</em></h2><div id="filters"></div><div id="grid"></div></div>
 </section>
