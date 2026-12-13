@@ -1,5 +1,6 @@
 // RNCWEB · A malha e os mapas de profundidade ficam fora da thread de interação.
 function criarRosa(recipiente) {
+  let instante = -1
   let largura = recipiente.clientWidth
   window.addEventListener('resize', () => {
     largura = recipiente.clientWidth
@@ -40,8 +41,11 @@ function criarRosa(recipiente) {
     }
   } else reserva()
   return (abertura, passo, tempo, x = 0.5, y = 0.5) => {
+    const emMovimento = abertura > 0 && abertura < 1
+    if (passo >= 4 && emMovimento && tempo - instante < 1 / 32 && tempo > instante) return
+    instante = tempo
     const lado = Math.min(
-      passo >= 4 && abertura < 1 ? 540 : passo >= 2 ? 740 : 1100,
+      passo >= 4 && emMovimento ? 424 : passo >= 2 ? 740 : 1100,
       Math.max(280, Math.round(largura * Math.min(devicePixelRatio, 1.7))),
     )
     const u = Math.round(abertura * 300) / 300
@@ -71,6 +75,15 @@ if (typeof document === 'undefined') {
   }
 }
 function prepararRosa(tela) {
+  // Emulação de GPU disputa a CPU com a navegação em aparelhos de poucos núcleos.
+  if (navigator.hardwareConcurrency <= 4) {
+    const teste = new OffscreenCanvas(1, 1).getContext('webgl')
+    const info = teste?.getExtension('WEBGL_debug_renderer_info')
+    const emulado =
+      info && /swiftshader|llvmpipe|softpipe/i.test(teste.getParameter(info.UNMASKED_RENDERER_WEBGL))
+    teste?.getExtension('WEBGL_lose_context')?.loseContext()
+    if (!teste || emulado) return criarRosaAlternativa(tela)
+  }
   const gl = tela.getContext('webgl', {
     alpha: true,
     antialias: true,
@@ -260,6 +273,7 @@ function criarRosaAlternativa(tela) {
   let quadro,
     profundidade,
     intensidade,
+    textura,
     lado = 0
   const cores = new Uint8ClampedArray(256 * 3)
   for (let i = 0; i < 256; i++) {
@@ -325,6 +339,9 @@ function criarRosaAlternativa(tela) {
         const z = pontos[i + 2] * u + pontos[j + 2] * v + pontos[k + 2] * w
         if (z <= profundidade[pos]) continue
         profundidade[pos] = z
+        if (textura) {
+          textura[pos] = vertices[i * 4 + 12] * u + vertices[j * 4 + 12] * v + vertices[k * 4 + 12] * w
+        }
         intensidade[pos] = pontos[i + 3] * u + pontos[j + 3] * v + pontos[k + 3] * w
       }
     }
@@ -338,13 +355,23 @@ function criarRosaAlternativa(tela) {
         pixels[p + 3] = 0
         continue
       }
-      let luz = 1
-      for (let r = 2; r < lado * 0.15; r *= 2) {
-        const deslocamento = r * lado + Math.round(r * 0.68)
-        if (i >= deslocamento && i % lado >= r * 0.68 && profundidade[i - deslocamento] > z + r * 1.03)
-          luz *= 0.84
+      // Distribuir as amostras no cone de luz evita degraus na penumbra.
+      const ruido = (Math.imul(i ^ (i >>> 8), 1580030173) >>> 24) / 255
+      const grao = (ruido - 0.5) * 0.044
+      let sombra = 0
+      const amostras = textura ? 16 : 6
+      const coluna = i % lado
+      for (let n = 0; n < amostras; n++) {
+        const t = (n + ruido) / amostras
+        const r = 2 + lado * 0.135 * t * t
+        const dx = Math.round(r * (0.67 + grao * 6))
+        const deslocamento = Math.round(r) * lado + dx
+        if (i >= deslocamento && coluna >= dx) {
+          const bloqueio = (profundidade[i - deslocamento] - z) / r
+          sombra += Math.max(0, Math.min(1, bloqueio - 0.74))
+        }
       }
-      const grao = ((Math.imul(i, 1580030173) >>> 24) / 255 - 0.5) * 0.044
+      const luz = 1 - (0.76 * sombra) / amostras
       const valor = intensidade[i]
       if (valor < 0) {
         const k = grao - valor * luz
@@ -352,7 +379,11 @@ function criarRosaAlternativa(tela) {
         pixels[p + 1] = 21 + 129 * k
         pixels[p + 2] = 16 + 69 * k
       } else {
-        const indice = Math.round(Math.min(1, Math.max(0, valor * luz + grao)) * 255) * 3
+        const u = textura?.[i] || 0
+        const nervura = textura
+          ? 0.013 * Math.sin(u * 158 + 1.3 * Math.sin(u * 37)) + 0.008 * Math.sin(u * 277)
+          : 0
+        const indice = Math.round(Math.min(1, Math.max(0, (valor + nervura) * luz + grao)) * 255) * 3
         pixels[p] = cores[indice]
         pixels[p + 1] = cores[indice + 1]
         pixels[p + 2] = cores[indice + 2]
@@ -360,18 +391,27 @@ function criarRosaAlternativa(tela) {
       pixels[p + 3] = 255
     }
   }
-  return (abertura, tamanho, x, y) => {
-    const largura = Math.min(tamanho, 620)
+  function pintar(abertura, tamanho, x, y, refinar) {
+    const largura = refinar ? Math.min(1024, Math.round(tamanho * 1.48)) : Math.min(tamanho, 620)
     if (lado !== largura) {
       tela.width = tela.height = lado = largura
       quadro = ctx.createImageData(lado, lado)
       profundidade = new Float32Array(lado * lado)
       intensidade = new Float32Array(lado * lado)
     }
+    textura = refinar ? new Float32Array(lado * lado) : null
     profundidade.fill(-Infinity)
     projetar(abertura, x, y)
     for (let i = 0; i < faces.length; i += 3) triangular(faces[i] * 4, faces[i + 1] * 4, faces[i + 2] * 4)
     iluminar()
     ctx.putImageData(quadro, 0, 0)
+  }
+  let detalhe
+  return (abertura, tamanho, x, y) => {
+    clearTimeout(detalhe)
+    pintar(abertura, tamanho, x, y, false)
+    if (typeof document === 'undefined') {
+      detalhe = setTimeout(() => pintar(abertura, tamanho, x, y, true), 180)
+    }
   }
 }

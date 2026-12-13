@@ -13,21 +13,43 @@ let scrub=null
 let resumeAt=0
 let held=1
 const bloom=$('#bloom')
+let porTeclado=false
+function ajustarAbertura(valor){
+ held=clamp(valor)
+ lastPaint=-1
+ requisitar()
+}
+function devolverFlor(){
+ porTeclado=false
+ resumeAt=reduced?0:time()+.5
+ bloom.classList.remove('held')
+ lastPaint=-1
+ requisitar()
+}
 bloom.onpointerdown=e=>{
- if(reduced)return
+ if(!e.isPrimary||e.button!==0)return
+ porTeclado=false
  bloom.setPointerCapture(e.pointerId)
- scrub={x:e.clientX,initial:Math.max(0,lastFrame)}
- held=scrub.initial
+ scrub={x:e.clientX,initial:Math.max(0,lastFrame),largura:bloom.clientWidth}
+ ajustarAbertura(scrub.initial)
  bloom.classList.add('held')
 }
 bloom.onpointermove=e=>{
- if(scrub)held=clamp(scrub.initial+(e.clientX-scrub.x)/(bloom.clientWidth*.5))
+ if(scrub&&e.isPrimary)ajustarAbertura(scrub.initial+(e.clientX-scrub.x)/(scrub.largura*.5))
 }
 bloom.onlostpointercapture=()=>{
  scrub=null
- resumeAt=time()+.5
- bloom.classList.remove('held')
+ devolverFlor()
 }
+bloom.onkeydown=e=>{
+ const valor=porTeclado?held:lastFrame
+ const opcoes={ArrowLeft:valor-.05,ArrowDown:valor-.05,ArrowRight:valor+.05,ArrowUp:valor+.05,Home:0,End:1}
+ if(!Object.hasOwn(opcoes,e.key))return
+ e.preventDefault()
+ porTeclado=true
+ ajustarAbertura(opcoes[e.key])
+}
+bloom.onblur=()=>{if(porTeclado)devolverFlor()}
 const rosa=criarRosa(bloom)
 
 const pointer=$('#pointer'),dialog=$('dialog'),inside=$('#inside')
@@ -62,6 +84,7 @@ function prepararCamadas(){
  let motor
  try{motor=new Worker('seda.js')}catch{return criarDesenho(telas,tamanho)}
  const buffers=telas.map(c=>c.transferControlToOffscreen())
+ let anterior=-1
  let ocupado=true
  let local
  motor.postMessage({telas:buffers,tamanho},buffers)
@@ -76,7 +99,8 @@ function prepararCamadas(){
  }
  return cena=>{
   if(local)return local(cena)
-  if(ocupado)return
+  if(ocupado||(cena.leve&&cena.t-anterior<1/32&&cena.t>anterior))return
+  anterior=cena.t
   ocupado=true
   motor.postMessage(cena)
  }
@@ -157,10 +181,13 @@ function animateScroll(now,dt){
  return clamp(scrollPos/length)
 }
 function openRose(t,p){
- const opened=reduced?1:smooth((t-.08)/4.2+p*2)
+ const opened=reduced?held:smooth((t-.08)/4.2+p*2)
  const retorno=resumeAt?smooth((time()-resumeAt)/1.8):1
- const progress=scrub?held:mix(held,opened,retorno)
+ const progress=scrub||porTeclado?held:mix(held,opened,retorno)
  if(!scrub&&retorno===1)resumeAt=0
+ if(Math.round(lastFrame*100)!==Math.round(progress*100)){
+  bloom.setAttribute('aria-valuenow',Math.round(progress*100))
+ }
  lastFrame=progress
  rosa(progress,passoRosa,t,reduced?.5:moveX,reduced?.5:moveY)
 }
@@ -185,8 +212,8 @@ function paintText(t,p,show){
   el.style.transform='translate3d('+((1-k+out)*(mobile?0:46))+'px,'+(1-k-out)*44+'px,0)'
  })
  setVisible($('#scroll'),1-between(p,0,.12))
- setVisible($('#scrub'),reduced?0:1-between(p,0,.12))
- const instruction=scrub?'FLORAÇÃO  '+Math.round(held*100)+'%':'←  ARRASTE A ROSA  →'
+ setVisible($('#scrub'),1-between(p,0,.12))
+ const instruction=scrub||porTeclado?'FLORAÇÃO  '+Math.round(held*100)+'%':width<360?'← ARRASTE →':'←  ARRASTE A ROSA  →'
  if($('#scrub').textContent!==instruction)$('#scrub').textContent=instruction
  const light=between(p,.68,.89)
  paper.style.opacity=light
@@ -215,7 +242,7 @@ function paintScene(t,p,arrival,unfold){
   bloom.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+(sway*1.5-14*s+(moveX-.5)*3)+'deg) scale('+scale+')'
  }
  setVisible(bloom,1-dissolve)
- bloom.style.pointerEvents=p>.17?'none':'auto'
+ bloom.inert=p>.17
  const ringX=mix(x, width*.5,arrival)
  const ringY=mix(y,height*dialY,arrival)
  const diameter=mix(mobile?Math.min(width*1.08,height*.54):Math.min(width*.57,height*.94),dialSize*1.33,arrival)
@@ -306,7 +333,7 @@ function atualizarPonteiro(t){
  pointer.style.transform='translate('+mx*width+'px,'+my*height+'px) rotate('+(-26+Math.sin(t*3)*6)+'deg) scale('+(hover?1.15:.96)+')'
 }
 function ajustarCusto(dt,agora){
- if(dt>0&&dt<.075)custoMedio=mix(custoMedio,dt,.08)
+ if(dt>0)custoMedio=mix(custoMedio,Math.min(dt,.06),.08)
  if(agora<proximaAvaliacao)return
  proximaAvaliacao=agora+1.6
  leve=economia||custoMedio>(leve?.020:.026)
