@@ -100,11 +100,12 @@ function detail(i,tamanhoInicial=1){
  function displayCard(){
 
   if(!$('.note')){
-   $('.visual').innerHTML='<div class="note"><i class="marca-rosa" aria-hidden="true"></i><span></span></div>'
+   $('.visual').innerHTML='<div class="note"><i class="marca-rosa corola" aria-hidden="true"></i><span></span></div>'
+   formarCorola($('.marca-rosa'),3)
    if(!reduced)$('.note').animate([{transform:'rotate(14deg) translateY(90px)',opacity:0},{transform:'rotate(-6deg)',opacity:1}],{duration:540})
   }
   $('.note').style.background=colors[paper]
-  $('.note span').textContent=note.value||'Com carinho…'
+  $('.note > span').textContent=note.value||'Com carinho…'
  }
  note.oninput=displayCard
  note.onblur=()=>{if(!note.value)$('.visual').replaceChildren(pic)}
@@ -163,9 +164,10 @@ function bag(){
    return
   }
   const text=['Olá, Dália! Quero confirmar meu pedido.',...cart.map(p=>p.qty+' × '+catalogo[p.i].nome+' ('+sizes[p.size]+') · R$ '+p.price*p.qty+(p.msg?'\nCartão '+p.paper+': '+p.msg:'')),(pickup?'Retirada':'Entrega no CEP '+field.value)+' em '+date.split('-').reverse().join('/'),'Frete R$ '+fee()+' · Total R$ '+(subtotal+fee())].join('\n')
-  modal('<div class="note"><i class="marca-rosa" aria-hidden="true"></i><span></span></div>','<h2>Tudo certo?</h2><div id="summary"></div><button id="edit">Editar sacola</button><a target="_blank" rel="noopener" class="pill">Abrir WhatsApp <b>→</b></a><p>Confirme a disponibilidade com o ateliê.</p>')
+  modal('<div class="note"><i class="marca-rosa corola" aria-hidden="true"></i><span></span></div>','<h2>Tudo certo?</h2><div id="summary"></div><button id="edit">Editar sacola</button><a target="_blank" rel="noopener" class="pill">Abrir WhatsApp <b>→</b></a><p>Confirme a disponibilidade com o ateliê.</p>')
+  formarCorola($('.marca-rosa'),3)
   $('.note').style.background=cart.find(p=>p.msg)?.color||'#fff8ea'
-  $('.note span').textContent=cart.find(p=>p.msg)?.msg||'Com carinho, Dália'
+  $('.note > span').textContent=cart.find(p=>p.msg)?.msg||'Com carinho, Dália'
   $('#summary').textContent=text
   $('#edit').onclick=bag
   $('dialog a').href=linkPedido(text)

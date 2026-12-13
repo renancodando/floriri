@@ -1,3 +1,3 @@
 #atalhos{display:flex;align-items:center;gap:clamp(12px,2vw,32px)}
-@media(max-width:430px){#basket{font-size:0}#basket span{font-size:14px;margin:7px}#atalhos{gap:16px}#hero .pill{padding-left:15px;gap:13px}}
-@media(max-width:355px){#atalhos{gap:9px}#hero .pill{font-size:13px;gap:8px}}
+@media(max-width:430px){#basket{font-size:0}#basket span{font-size:14px;margin:7px}#atalhos{gap:16px}}
+@media(max-width:355px){#atalhos{gap:9px}}

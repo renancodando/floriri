@@ -128,8 +128,6 @@ h1{font-size:min(15vw,8.2svh);margin:2.4svh 0}
 .swatch[aria-pressed=true]{outline:1px solid var(--ink);outline-offset:3px}
 #papers{display:flex;align-items:center;gap:14px;font-size:14px}
 #papers span{margin-right:auto}
-#pointer:not(.dragging),.marca-rosa{background:radial-gradient(ellipse at 42% 34%,#ffc0aa 0 8%,transparent 10%),conic-gradient(from 30deg,#72112e,#f8a08a,#72112e,#ce415e,#72112e,#f8a08a,#72112e);border-radius:47% 53% 44% 56% / 53% 44% 56% 47%;box-shadow:inset 0 0 9px #4a081e80}
-#pointer.sobre-controle:not(.dragging){border-radius:35% 65% 37% 63%;box-shadow:0 0 0 1px #ffbca6}
 #pointer.dragging{width:90px;height:48px;background:#300919!important;color:white;border-radius:40px;display:grid!important;place-items:center}
 #pointer.dragging:before{display:none}
 #pointer.dragging:after{content:'←    →';white-space:pre}

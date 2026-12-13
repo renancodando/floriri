@@ -24,7 +24,9 @@ function montarGuia(){
   const flor=document.createElement('i')
   haste.style.setProperty('--folha',i%2?'17deg':'-63deg')
   $('#hastes').append( haste )
-  $('#flores').append( flor )
+  flor.className='corola'
+  formarCorola(flor,3)
+  $('#flores').append(flor)
   hastes.push(haste)
   flores.push(flor)
  }

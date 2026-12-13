@@ -44,8 +44,8 @@ header.light{background:#fff5e6dd;backdrop-filter:blur(10px)}
 #silkFront{position:fixed;z-index:2;height:100svh}
 #paper{background:radial-gradient(ellipse at 50% 42%,var(--petal,#ffe6d9),#fff6e9 66%)}
 .sky{background:radial-gradient(ellipse at 68% 44%,#a63f446b,transparent 51%),radial-gradient(ellipse at 22% 69%,#4f1027,transparent 67%),#19050d}
-#hero .pill,#story .pill{padding-right:7px;min-height:56px}
-#hero .pill b,#story .pill b{display:grid;place-items:center;width:42px;height:42px;background:var(--ink);color:var(--cream);border-radius:50%;transition:rotate .7s var(--ease)}
+#story .pill{padding-right:7px;min-height:56px}
+#story .pill b{display:grid;place-items:center;width:42px;height:42px;background:var(--ink);color:var(--cream);border-radius:50%;transition:rotate .7s var(--ease)}
 .pill:hover b{rotate:-35deg}
 #compass{display:flex;align-items:center;gap:4px;position:absolute;right:4%;bottom:6.3%;z-index:19}
 #compass button{position:relative;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;transition:transform .48s var(--ease)}
@@ -76,8 +76,8 @@ dialog::backdrop{backdrop-filter:none;animation:fog .62s var(--ease)}
 @media(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5){
  #hero h1{font-size:min(14.6vw,8svh)}
  #hero h1 span:nth-child(3){margin-left:.53em}
- #hero .pill,#story .pill{min-height:45px}
- #hero .pill b,#story .pill b{height:33px;width:33px;font-size:18px}
+ #story .pill{min-height:45px}
+ #story .pill b{height:33px;width:33px;font-size:18px}
  #story section{width:86%;left:7%;top:69%}
  #story h2{font-size:min(10.6vw,5.45svh)}
  #story p{font-size:clamp(13px,1.77svh,16px)}
@@ -95,8 +95,8 @@ dialog::backdrop{backdrop-filter:none;animation:fog .62s var(--ease)}
 @media(max-height:560px) and (orientation:landscape){
  :root{--head:45px}
  #hero h1{font-size:12vh}
- #hero .pill,#story .pill,#caption .pill{min-height:36px}
- #hero .pill b,#story .pill b{height:28px;width:28px}
+ #story .pill,#caption .pill{min-height:36px}
+ #story .pill b{height:28px;width:28px}
  #scroll,#dragHint{display:none}
  #story section{width:43%;left:53%;top:55%}
  #story h2{font-size:7vh}
@@ -146,7 +146,7 @@ main{overflow-anchor:none}
 #compass {max-width:min(31vw,460px);padding:7px 2px;overflow-x:auto;scrollbar-width:thin}
 #compass button{flex-shrink:0}
 #shop.listing .shopbar{height:68px}
-#hero .pill,#story .pill{white-space:nowrap}
+#story .pill{white-space:nowrap}
 @media(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5){
  #stage{--vertical:1}
  #compass{max-width:92vw;bottom:1.7%}
@@ -159,7 +159,7 @@ main{overflow-anchor:none}
 @media(min-width:561px) and (max-aspect-ratio:4/5) {
  #hero{left:9%;top:12%}
  #hero h1{font-size:7.65svh}
- #hero .pill,#story .pill{min-height:54px;font-size:17px}
+ #story .pill{min-height:54px;font-size:17px}
  #story section{left:14%;width:72%;top:71%}
  #story p{font-size:clamp(18px,2vw,26px);max-width:40em}
  #caption h2{font-size:7svh}
@@ -177,7 +177,7 @@ main{overflow-anchor:none}
  #story h2{font-size:5svh;margin:8px 0}
  #story p{font-size:13px;line-height:1.28;margin-bottom:8px}
  #hero h1{line-height:.95;margin:8px 0 13px}
- #hero .pill,#story .pill{min-height:39px}
+ #story .pill{min-height:39px}
  #scrub{bottom:1%}
  .shopbar{top:calc(var(--head) + 4px)!important}
 }
@@ -188,14 +188,12 @@ main{overflow-anchor:none}
  #story #convites .pill b{display:none}
  #compass{max-width:26vw}
  #dragHint{font-size:9px;gap:6px}
- #hero .pill{gap:12px;padding-left:14px}
  #hero h1{font-size:min(9vw,13svh)}
  #atalhos{gap:12px}
  #inside{grid-template-columns:40% 60%}
 }
 @media(max-height:560px) and (orientation:landscape) {
  #hero {top:56%;left:5%}
- #hero .pill{font-size:13px}
  #story section{top:56.5%}
  #story h2{font-size:7svh;line-height:1;margin:6px 0}
  #story p{font-size:13px;line-height:1.26}
@@ -217,8 +215,6 @@ main{overflow-anchor:none}
 }
 @media(max-width:660px) and (orientation:landscape){
  #story #convites .pill{padding-inline:9px}
- #hero .pill b{display:none}
- #hero .pill{padding-inline:12px}
  #hero small i,#count + i,.shopbar small i{display:none}
  #story section{width:47%;left:51%}
  #story #convites .pill{font-size:12px}

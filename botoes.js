@@ -1,5 +1,5 @@
 // RNCWEB · A borda e o miolo respondem separadamente à tensão do toque.
-const botoesElastico = '.pill, .choice, #marcas button, #prev, #next, #switch, #voltar, nav button, #basket, #close, #edit, #scroll, .cart button, .swatch'
+const botoesElastico = '.fita, .pill, .choice, #marcas button, #prev, #next, #switch, #voltar, nav button, #basket, #close, #edit, #scroll, .cart button, .swatch'
 const molas = new Map()
 let animacaoBotoes = 0
 
@@ -77,3 +77,21 @@ document.addEventListener('focusout',soltar)
 window.addEventListener('blur',()=>{
   for(const botao of molas.keys())tensionar(botao,0,0,0)
 })
+
+
+function formarCorola(elemento,camadas=2) {
+  const grupo=document.createDocumentFragment()
+  for(let anel=0;anel<camadas;anel++){
+    const petalas=anel===0?10:anel===1?7:5
+    for(let i=0;i<petalas;i++){
+      const petala=document.createElement('span')
+      petala.style.setProperty('--angulo',(i*360/petalas+anel*26)+'deg')
+      petala.style.setProperty('--raio',1-anel*.28+.06*Math.sin(i*7.4))
+      petala.style.setProperty('--atraso',Math.round(8*i+anel*36)+'ms')
+      grupo.append(petala)
+    }
+  }
+  elemento.append(grupo)
+}
+formarCorola($('.selo .corola'))
+formarCorola($('#pointer .corola'),3)
