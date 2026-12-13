@@ -22,9 +22,10 @@ function modal(left,right,color='#f6d6d1',etapa=''){
  bordarBotoes(inside)
  dialog.setAttribute('aria-label',$('.form h2').textContent)
  dialog.append(pointer)
+ pointer.style.display="none"
  if(!dialog.open){
   dialog.showModal()
-  if(!reduced)dialog.animate([{opacity:.05,transform:'translateY(45px) scale(.92)'},{opacity:1,transform:'none'}],{duration:580,easing:'cubic-bezier(.2,.72,.24,1)'})
+  if(!reduced)dialog.animate([{opacity:.05,transform:'translateY(45px) scale(.92)'},{opacity:1,transform:'none'}],{duration:310,easing:'cubic-bezier(.2,.72,.24,1)'})
  }
  dialog.scrollTop=0
  if(reduced)return
@@ -37,13 +38,13 @@ function modal(left,right,color='#f6d6d1',etapa=''){
   const to=picture.getBoundingClientRect()
   const x=from.left-to.left+(from.width-to.width)/2
   const y=from.top-to.top+(from.height-to.height)/2
-  picture.animate([{transform:'translate('+x+'px,'+y+'px) scale('+from.width/to.width+')'},{}],{duration:840,easing})
-  visual.animate([{clipPath:'circle(12% at 50% 50%)'},{clipPath:'circle(80% at 50% 50%)'}],{duration:750,easing})
+  picture.animate([{transform:'translate('+x+'px,'+y+'px) scale('+from.width/to.width+')'},{}],{duration:520,easing})
+  visual.animate([{clipPath:'circle(12% at 50% 50%)'},{clipPath:'circle(80% at 50% 50%)'}],{duration:460,easing})
  }else{
   visual.animate([{opacity:.32,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:660,easing})
  }
  $$('.form > *').forEach((child,index)=>{
-  child.animate([{opacity:0,transform:'translate3d(0,20px,0)'},{opacity:1,transform:'none'}],{duration:520,delay:36*index,fill:'backwards',easing})
+  child.animate([{opacity:0,transform:'translate3d(0,20px,0)'},{opacity:1,transform:'none'}],{duration:320,delay:18*index,fill:'backwards',easing})
  })
 }
 function closePanel(){
@@ -62,6 +63,16 @@ dialog.onclose=()=>document.body.append(pointer)
 dialog.onclick=e=>{if(e.target===dialog)closePanel()}
 const sizes=loja.tamanhos
 let sourceBounds=null
+function cabecalhoPedido(etapa) {
+ const nomes=['Personalizar','Sacola','Revisão']
+ return '<div class="passos" aria-label="Etapas do pedido">'+nomes.map((nome,i)=>
+   '<span '+(etapa===i?'aria-current="step"':i<etapa?'class="feito"':'')+'>'+nome+'</span>'
+ ).join('')+'</div>'
+}
+function cartao(){
+ return '<div class="note"><i class="marca-rosa corola" aria-hidden="true"></i><span></span><em>Dália</em></div>'
+}
+
 function detail(i,tamanhoInicial=1,dedicatoria=''){
  if(shop.classList.contains('listing') && scrollY<length){
   window.scrollTo(0,length)
@@ -76,47 +87,67 @@ function detail(i,tamanhoInicial=1,dedicatoria=''){
  let paper=0
  const price=()=>item.precos[size]
  const dims=item.dimensoes||opcoesPadrao
- modal(produto(i),'<small>'+(item.tipo||'BUQUÊ')+' <i></i> '+numero(i+1)+'</small><h2>'+item.nome+'</h2><p>'+item.flores+'</p><div id="sizes">'+sizes.map(s=>'<button class="choice">'+s+'</button>').join('')+'</div><p id="height"></p><div id="papers"><span>Cartão · Marfim</span>'+papers.map((name,k)=>'<button aria-label="'+name+'" class="swatch" style="--swatch:'+colors[k]+'"></button>').join('')+'</div><textarea aria-label="Dedicatória" maxlength="160" placeholder="Escreva uma dedicatória (opcional)"></textarea><button class="pill" id="add"><span></span><b>+</b></button>',item.fundo)
+ const vitrine=produto(i)+
+  '<div id="prever" role="group" aria-label="Visualização"><button>Buquê</button><button>Cartão</button></div>'
+ modal(vitrine,cabecalhoPedido(0)+
+  '<div><h2>'+item.nome+'</h2><p>'+item.flores+'</p></div>'+
+  '<div class="medidas"><div class="row"><strong>Tamanho</strong><span id="height" aria-live="polite"></span></div>'+
+  '<div id="sizes" role="group" aria-label="Tamanho do buquê">'+sizes.map((s,j)=>
+   '<button class="choice"><strong>'+s+'</strong><span>R$ '+item.precos[j]+'</span></button>').join('')+'</div></div>'+
+  '<div class="papelaria"><div id="papers"><span>Cartão · Marfim</span>'+papers.map((name,k)=>
+   '<button aria-label="'+name+'" class="swatch" style="--swatch:'+colors[k]+'"></button>').join('')+'</div>'+
+  '<textarea aria-label="Dedicatória" maxlength="160" placeholder="Sua dedicatória (opcional)"></textarea><output id="letras"></output></div>'+
+  '<button class="pill" id="add"><span></span><b>+</b></button>',item.fundo,'personalizar')
+ const note=$('textarea')
+ note.value=dedicatoria
+ const pic=$('.visual .product')
+ const visual=$('#inside .visual')
+ const botoesPrevia=$$('#prever button')
+ visual.insertAdjacentHTML('beforeend',cartao())
+ const previa=visual.querySelector('.note')
+ formarCorola(previa.querySelector('.marca-rosa'),3)
+ function escrever(){
+  previa.style.backgroundColor=colors[paper]
+  previa.querySelector(':scope > span').textContent=note.value||'Com carinho…'
+  $('#letras').textContent=note.value.length+' / '+note.maxLength
+ }
+ function visualizar(cartaoAtivo){
+  const anterior=visual.dataset.modo
+  const modo=cartaoAtivo?'cartao':'buque'
+  if(modo===anterior)return
+  visual.dataset.modo=modo
+  botoesPrevia.forEach((b,j)=>b.setAttribute('aria-pressed',j===Number(cartaoAtivo)))
+  if(anterior&&!reduced){
+   const alvo=cartaoAtivo?previa:pic
+   alvo.animate([{opacity:.1,translate:'0 14px',rotate:cartaoAtivo?'9deg':'-8deg'},{opacity:1,translate:'0 0',rotate:'0deg'}],{duration:360,easing:'cubic-bezier(.2,.8,.23,1)'})
+  }
+ }
+ botoesPrevia.forEach((b,j)=>b.onclick=()=>visualizar(j===1))
  function resize(){
   $$('#sizes button').forEach((b,j)=>{
    b.classList.toggle('active',j===size)
    b.setAttribute('aria-pressed',j===size)
-   b.onclick=()=>{size=j;resize()}
   })
   $('#height').textContent=dims[size]
-  $('.visual .product').style.transform='scale('+(.78+size*.16)+') rotate('+(size-1)*7+'deg)'
-  $('#add span').textContent='Adicionar · R$ '+price()
+  pic.style.transform='scale('+(.76+size*.14)+') rotate('+(size-1)*7+'deg)'
+  $('#add span').textContent='Adicionar à sacola · R$ '+price()
  }
- resize()
- const note=$('textarea')
- note.value=dedicatoria
- const pic=$('.visual .product')
+ $$('#sizes button').forEach((b,j)=>b.onclick=()=>{size=j;resize();visualizar(false)})
  $$('.swatch').forEach((b,k)=>{
   b.setAttribute('aria-pressed',k===0)
   b.onclick=()=>{
    paper=k
    $$('.swatch').forEach((el,j)=>el.setAttribute('aria-pressed',j===paper))
    $('#papers span').textContent='Cartão · '+papers[k]
-   displayCard()
+   escrever()
+   visualizar(true)
   }
  })
- function displayCard(){
-
-  if(!$('.note')){
-   $('.visual').innerHTML='<div class="note"><i class="marca-rosa corola" aria-hidden="true"></i><span></span></div>'
-   formarCorola($('.marca-rosa'),3)
-   if(!reduced)$('.note').animate([{transform:'rotate(14deg) translateY(90px)',opacity:0},{transform:'rotate(-6deg)',opacity:1}],{duration:540})
-  }
-  $('.note').style.background=colors[paper]
-  $('.note > span').textContent=note.value||'Com carinho…'
- }
- note.oninput=displayCard
- note.onblur=()=>{if(!note.value)$('.visual').replaceChildren(pic)}
- $('#sizes').addEventListener('click',()=>{
-  if(pic.isConnected)return
-  $('.visual').replaceChildren(pic)
-  if(!reduced)pic.animate([{opacity:0,translate:'0 35px'},{opacity:1,translate:'0 0'}],{duration:580,easing:'ease-out'})
- })
+ note.oninput=()=>{escrever();visualizar(true)}
+ note.onfocus=()=>visualizar(true)
+ escrever()
+ resize()
+ visualizar(false)
  $('#add').onclick=()=>{
   const msg=note.value.trim()
   const same=cart.find(p=>p.i===i&&p.size===size&&p.msg===msg&&p.paper===papers[paper])
@@ -135,7 +166,7 @@ function bag(){
  }
  const subtotal=cart.reduce((sum,p)=>sum+p.price*p.qty,0)
  const fee=()=>pickup?0:/^[0-9]{8}$/.test(cep)?loja.frete:null
- modal(produto(cart[0].i),'<h2>Sua sacola</h2><div class="cart">'+cart.map(p=>'<div class="row">'+produto(p.i)+'<span>'+catalogo[p.i].nome+' · '+sizes[p.size]+'</span><div><button aria-label="Diminuir">−</button>'+p.qty+'<button aria-label="Aumentar">+</button></div>R$ '+p.qty*p.price+'</div>').join('')+'</div><div><button class="choice" id="delivery">Entrega</button> <button class="choice" id="pickup">Retirada</button></div><div class="row"><label id="zip">CEP<input inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label><label>Data<input type="date"></label></div><p id="shipping"></p><button class="pill" id="review"><span></span><b>→</b></button><p id="error" role="alert" hidden></p>',catalogo[cart[0].i].fundo)
+ modal(produto(cart[0].i),cabecalhoPedido(1)+'<h2>Sua sacola</h2><div class="cart">'+cart.map(p=>'<div class="row">'+produto(p.i)+'<span>'+catalogo[p.i].nome+' · '+sizes[p.size]+'</span><div><button aria-label="Diminuir">−</button>'+p.qty+'<button aria-label="Aumentar">+</button></div>R$ '+p.qty*p.price+'</div>').join('')+'</div><div class="envio"><button class="choice" id="delivery">Entrega</button> <button class="choice" id="pickup">Retirada</button></div><div class="row destino"><label id="zip">CEP<input inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label><label>Data<input type="date"></label></div><p id="shipping" aria-live="polite"></p><button class="pill" id="review"><span></span><b>→</b></button><p id="error" role="alert" hidden></p>',catalogo[cart[0].i].fundo,'sacola')
  $$('.cart button').forEach((b,i)=>b.onclick=()=>{
   const j=Math.floor(i/2)
   cart[j].qty+=i%2?1:-1
@@ -150,10 +181,12 @@ function bag(){
  function calculate(){
   field.value=cep.replace(/^(\d{5})(\d+)/,'$1-$2')
   $('#zip').hidden=pickup
+  $('#pickup').setAttribute('aria-pressed',pickup)
+  $('#delivery').setAttribute('aria-pressed',!pickup)
   $('#pickup').classList.toggle('active',pickup)
   $('#delivery').classList.toggle('active',!pickup)
   $('#shipping').textContent=pickup?'Retirada gratuita no ateliê':fee()===null?'Digite o CEP para simular o frete':'Frete simulado em São Paulo · R$ '+loja.frete
-  $('#review span').textContent='Revisar pedido · R$ '+(subtotal+fee())
+  $('#review span').textContent=fee()===null?'Subtotal · R$ '+subtotal+' + frete':'Revisar pedido · R$ '+(subtotal+fee())
   $('#error').hidden=true
  }
  field.oninput=()=>{cep=field.value.replace(/\D/g,'').slice(0,8);calculate()}
@@ -164,10 +197,11 @@ function bag(){
   if(fee()===null||!date||!day.checkValidity()){
    $('#error').textContent=fee()===null?'Informe um CEP de oito dígitos.':'Escolha uma data a partir de hoje.'
    $('#error').hidden=false
+   ;(fee()===null?field:day).focus()
    return
   }
   const text=['Olá, Dália! Quero confirmar meu pedido.',...cart.map(p=>p.qty+' × '+catalogo[p.i].nome+' ('+sizes[p.size]+') · R$ '+p.price*p.qty+(p.msg?'\nCartão '+p.paper+': '+p.msg:'')),(pickup?'Retirada':'Entrega no CEP '+field.value)+' em '+date.split('-').reverse().join('/'),'Frete R$ '+fee()+' · Total R$ '+(subtotal+fee())].join('\n')
-  modal('<div class="note"><i class="marca-rosa corola" aria-hidden="true"></i><span></span></div>','<h2>Tudo certo?</h2><div id="summary"></div><button id="edit">Editar sacola</button><a target="_blank" rel="noopener" class="pill">Abrir WhatsApp <b>→</b></a><p>Confirme a disponibilidade com o ateliê.</p>')
+  modal(cartao(),cabecalhoPedido(2)+'<h2>Tudo certo?</h2><div id="summary"></div><button id="edit">Editar sacola</button><a target="_blank" rel="noopener" class="pill">Abrir WhatsApp <b>→</b></a><p>Confira a mensagem no WhatsApp antes de enviar. O ateliê confirma a disponibilidade.</p>',cart[0].color,'revisao')
   formarCorola($('.marca-rosa'),3)
   $('.note').style.background=cart.find(p=>p.msg)?.color||'#fff8ea'
   $('.note > span').textContent=cart.find(p=>p.msg)?.msg||'Com carinho, Dália'
