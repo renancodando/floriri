@@ -16,7 +16,8 @@ function update(){
  $('#basket span').textContent=cart.reduce((sum,p)=>sum+p.qty,0)
 }
 update()
-function modal(left,right,color='#f6d6d1'){
+function modal(left,right,color='#f6d6d1',etapa=''){
+ dialog.dataset.etapa=etapa
  inside.innerHTML='<div class="visual" style="background:'+color+'">'+left+'</div><div class="form">'+right+'</div>'
  dialog.setAttribute('aria-label',$('.form h2').textContent)
  dialog.append(pointer)
@@ -60,12 +61,12 @@ dialog.onclose=()=>document.body.append(pointer)
 dialog.onclick=e=>{if(e.target===dialog)closePanel()}
 const sizes=loja.tamanhos
 let sourceBounds=null
-function detail(i,tamanhoInicial=1){
+function detail(i,tamanhoInicial=1,dedicatoria=''){
  if(shop.classList.contains('listing') && scrollY<length){
   window.scrollTo(0,length)
   scrollPos=length
  }
- const source=shop.classList.contains('listing')?$('#grid button[data-i="'+i+'"] .product'):orbit[i]
+ const source=$('#retrato .product')|| (shop.classList.contains('listing')?$('#grid button[data-i="'+i+'"] .product'):orbit[i])
  if(source&&!reduced)sourceBounds=source.getBoundingClientRect()
  const item=catalogo[i]
  let size=tamanhoInicial
@@ -87,6 +88,7 @@ function detail(i,tamanhoInicial=1){
  }
  resize()
  const note=$('textarea')
+ note.value=dedicatoria
  const pic=$('.visual .product')
  $$('.swatch').forEach((b,k)=>{
   b.setAttribute('aria-pressed',k===0)

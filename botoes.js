@@ -1,5 +1,5 @@
 // RNCWEB · A borda e o miolo respondem separadamente à tensão do toque.
-const botoesElastico = '.fita, .pill, .choice, #marcas button, #prev, #next, #switch, #voltar, nav button, #basket, #close, #edit, #scroll, .cart button, .swatch'
+const botoesElastico = '#ocasioes, .fita, .pill, .choice, #marcas button, #prev, #next, #switch, #voltar, nav button, #basket, #close, #edit, #scroll, .cart button, .swatch'
 const molas = new Map()
 let animacaoBotoes = 0
 

@@ -30,3 +30,9 @@ function produto(i,adiar=false) {
 function linkPedido(texto) {
  return 'https://wa.me/'+loja.whatsapp+'?text='+encodeURIComponent(texto)
 }
+
+const ocasioes = [
+ {nome:'Declarar', categoria:'Românticos', frase:'Entre tantos lugares no mundo, meu preferido é ao seu lado.'},
+ {nome:'Agradecer', categoria:'Delicados', frase:'Você fez diferença no meu dia. Que estas flores façam no seu.'},
+ {nome:'Celebrar', categoria:'Vibrantes', frase:'Hoje eu queria te lembrar de tudo o que você conquistou. Que orgulho de você!'}
+]
