@@ -52,11 +52,11 @@ header.light{background:#fff5e6dd;backdrop-filter:blur(10px)}
 #compass button:before{content:"";background:var(--hue);width:13px;height:13px;border-radius:80% 10% 75% 20%;transform:rotate(30deg)}
 #compass button:after{content:"";position:absolute;inset:0;border:1px solid var(--hue);border-radius:50%;opacity:0;scale:.7;transition:.42s var(--ease)}
 #compass button[aria-pressed=true]:after,#compass button:hover:after{opacity:1;scale:1}
-#compass button:hover{transform:translateY(-4px)}
+#compass button:hover::before{translate:0 -3px}
 #dragHint{position:absolute;left:4.5%;bottom:7.2%;font-weight:400;letter-spacing:.13em}
 #dragHint b{letter-spacing:0;font-size:19px}
 #shop .pill,dialog .pill{transition:transform .45s var(--ease),background .35s}
-.pill:active{scale:.97}
+.pill:active b{scale:.9}
 #grid button:hover .product{transform:translateY(-8px) rotate(-4deg)}
 #grid button:focus-visible .product{transform:scale(1.04)}
 #grid .product{transition:transform .75s var(--ease);filter:none}

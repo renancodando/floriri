@@ -33,7 +33,7 @@ h1{margin:4svh 0 5svh}
 h1 span{display:block}
 em{color:var(--rose)}
 .pill{display:inline-flex;justify-content:space-between;gap:38px;background:var(--cream);color:var(--ink);padding:0 24px;border-radius:50px;min-height:54px;font-weight:600;font-size:15px;transition:background .3s,transform .35s}
-.pill:hover{background:var(--rose);transform:translateY(-3px)}
+.pill:hover{background:var(--rose)}
 b{font:24px Arial}
 #scroll{position:absolute;bottom:3%;left:7%;letter-spacing:.15em}
 #scroll span,#prev,#next,#close{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid #fff5e674;font-size:20px}

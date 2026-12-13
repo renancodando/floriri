@@ -143,9 +143,12 @@ function sizeStage(){
 }
 sizeStage()
 window.addEventListener('resize',()=>{sizeStage();requisitar()})
+const estaVisivel=opacidade=>opacidade>.001
 function setVisible(el,amount){
+ const visivel=estaVisivel(amount)
  el.style.opacity=amount
- el.style.visibility=amount>.001?'visible':'hidden'
+ el.style.visibility=visivel?'visible':'hidden'
+ return visivel
 }
 function steer(y){
  const distance=Math.abs(y-scrollY)/height
@@ -193,9 +196,6 @@ function openRose(t,p){
 }
 const pigments=catalogo.map(item=>item.fundo.match(/\w\w/g).map(x=>parseInt(x,16)))
 function paintText(t,p,show){
- hero.inert=p>.17
- story.inert=p<.34||p>.6
- story.style.pointerEvents=story.inert?'none':'auto'
  setVisible(hero,1-between(p,.18,.25))
  setVisible(story,between(p,.22,.29)*(1-between(p,.68,.75)))
  heroLines.forEach((el,i)=>{
@@ -203,12 +203,14 @@ function paintText(t,p,show){
   const out=between(p,.015+i*.013,.155+i*.017)
   const delta=1-k-out
   el.style.transform='translate3d('+(-out*5)+'vw,'+delta*66+'%,0) rotate('+delta*3+'deg)'
-  el.style.opacity=k*(1-out)
+  const visivel=setVisible(el,k*(1-out))
+  if(el.id==='atalhos')hero.inert=!visivel
  })
  storyLines.forEach((el,i)=>{
   const k=between(p,.235+i*.023,.382+i*.022)
   const out=between(p,.53+i*.016,.655+i*.018)
-  el.style.opacity=k*(1-out)
+  const visivel=setVisible(el,k*(1-out))
+  if(el.id==='convites')story.inert=!visivel
   el.style.transform='translate3d('+((1-k+out)*(mobile?0:46))+'px,'+(1-k-out)*44+'px,0)'
  })
  setVisible($('#scroll'),1-between(p,0,.12))
@@ -218,9 +220,9 @@ function paintText(t,p,show){
  const light=between(p,.68,.89)
  paper.style.opacity=light
  $('header').classList.toggle('light',light>.64)
- shop.classList.toggle('browsing',p>.89)
- shop.inert=p<.89
  shopUI.forEach(el=>setVisible(el,show))
+ shop.inert=!estaVisivel(show)
+ shop.classList.toggle('browsing',!shop.inert)
  $('#progress').style.transform='scaleX('+p+')'
 }
 function paintScene(t,p,arrival,unfold){
@@ -277,7 +279,7 @@ function paintShop(t,p,arrival,unfold,show,pose){
  const shift=position-Math.round(position)
  const hide=between(Math.abs(shift),.055,.48)
  const caption=$('#caption')
- caption.style.transform='translate3d(0,'+((1-show)*62-shift*38)+'px,0)'
+ caption.style.transform='translate3d(0,'+((1-show)*Math.min(height*.025,32)-shift*38)+'px,0)'
  setVisible(caption,(1-hide)*show)
  const {sceneX,sceneY,dialY}=pose
  const centerX=width*mix(sceneX,.5,arrival)
@@ -508,6 +510,7 @@ $('#switch').onclick=()=>{
  changeView(show)
  window.scrollTo(0,length)
  scrollPos=length
+ if(show)paintText(5,1,1)
  if(reduced)return
  const final=photoBounds()
  const panel=show?$('#collection'):$('#theatre')
