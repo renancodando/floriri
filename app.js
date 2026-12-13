@@ -118,6 +118,7 @@ const mix=(a,b,t)=>a+(b-a)*t
 
 let width,height,length,mobile,dialSize,ringWidth
 let scrollPos=scrollY, autoScroll=null
+let destinoRolagem=scrollPos
 let velocity=0
 let lastPaint=-1, lastPaper=''
 let desiredPosition=0
@@ -130,6 +131,7 @@ function sizeStage(){
   const antes=scrollPos/alturaAnterior
   stopSteering()
   scrollPos=antes*length
+  destinoRolagem=scrollPos
   window.scrollTo(0,scrollPos)
  }
  ringWidth=engraving.offsetWidth
@@ -155,7 +157,7 @@ function steer(y){
  const distance=Math.abs(y-scrollY)/height
  if(reduced||distance<.015){
   window.scrollTo(0,y)
-  scrollPos=y
+  scrollPos=destinoRolagem=y
   autoScroll=null
   return
  }
@@ -174,10 +176,11 @@ function animateScroll(now,dt){
   const{from,to,start,duration}=autoScroll
   const s=clamp((now-start)/duration)
   scrollPos=mix(from,to,.5-.5*Math.cos(Math.PI*s))
+  destinoRolagem=scrollPos
   window.scrollTo(0,scrollPos)
   if(s===1)autoScroll=null
  }else{
-  const destination=Math.min(length,scrollY)
+  const destination=Math.min(length,destinoRolagem)
   // Exponential settling is independent of the monitor refresh rate.
   const gap=destination-scrollPos
   scrollPos+=reduced||Math.abs(gap)<.2?gap:gap*(1-Math.exp(-dt*12))
@@ -197,22 +200,21 @@ function openRose(t,p){
  rosa(progress,passoRosa,t,reduced?.5:moveX,reduced?.5:moveY)
 }
 const pigments=catalogo.map(item=>item.fundo.match(/\w\w/g).map(x=>parseInt(x,16)))
-function paintText(t,p,show){
+function paintText(p,show){
  setVisible(hero,1-between(p,.18,.25))
  setVisible(story,between(p,.22,.29)*(1-between(p,.68,.75)))
  heroLines.forEach((el,i)=>{
-  const k=reduced?1:between(t,i*.08,.8+i*.08)
   const out=between(p,.015+i*.013,.155+i*.017)
-  const delta=1-k-out
+  const delta=-out
   el.style.transform='translate3d('+(-out*5)+'vw,'+delta*66+'%,0) rotate('+delta*3+'deg)'
-  const visivel=setVisible(el,k*(1-out))
-  if(el.id==='atalhos')hero.inert=!visivel
+  const visivel=setVisible(el,1-out)
+  if(el.id==='atalhos'&&hero.inert===visivel)hero.inert=!visivel
  })
  storyLines.forEach((el,i)=>{
   const k=between(p,.235+i*.023,.382+i*.022)
   const out=between(p,.53+i*.016,.655+i*.018)
   const visivel=setVisible(el,k*(1-out))
-  if(el.id==='convites')story.inert=!visivel
+  if(el.id==='convites'&&story.inert===visivel)story.inert=!visivel
   el.style.transform='translate3d('+((1-k+out)*(mobile?0:46))+'px,'+(1-k-out)*44+'px,0)'
  })
  setVisible($('#scroll'),1-between(p,0,.12))
@@ -223,14 +225,16 @@ function paintText(t,p,show){
  paper.style.opacity=light
  $('header').classList.toggle('light',light>.64)
  shopUI.forEach(el=>setVisible(el,show))
- shop.inert=!estaVisivel(show)
+ const navegavel=estaVisivel(show)
+ if(shop.inert===navegavel)shop.inert=!navegavel
  shop.classList.toggle('browsing',!shop.inert)
  $('#progress').style.transform='scaleX('+p+')'
 }
+let posicaoAnterior,olharX=.5,olharY=.5
 function paintScene(t,p,arrival,unfold){
  const flight=between(p,.015,.37)
  const dissolve=between(p,.20,.37)
- const sway=reduced?0:.62*Math.sin(t*.76)+.29*Math.sin(t*1.31+2.8)+.19*Math.sin(t*.43)
+ const reposicionar=p!==lastPaint||position!==posicaoAnterior||Math.abs(moveX-olharX)>.0005||Math.abs(moveY-olharY)>.0005
  const heroX=mobile?.556:.725
  const heroY=mobile?.735:.56
  const sceneX=mobile?.5:.264
@@ -238,23 +242,32 @@ function paintScene(t,p,arrival,unfold){
  const dialY=mobile?Math.min(.46,.39+22/height):.425
  const s=Math.sin(Math.PI*flight)
  const x=mix(heroX,sceneX,flight)*width+(moveX-.5)*22
- const y=(mix(heroY,sceneY-.03,flight)-.06*s)*height+(moveY-.5)*13+sway*5
+ const y=(mix(heroY,sceneY-.03,flight)-.06*s)*height+(moveY-.5)*13
  if(dissolve<1){
   openRose(t,p)
   const escalaInicial=mobile?.944:Math.min(.965,.89+.075*(width/height-1.23))
   const scale=escalaInicial+.125*s-.765*dissolve
-  bloom.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+(sway*1.5-14*s+(moveX-.5)*3)+'deg) scale('+scale+')'
+  if(reposicionar)bloom.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+(-14*s+(moveX-.5)*3)+'deg) scale('+scale+')'
  }
- setVisible(bloom,1-dissolve)
- bloom.inert=p>.17
+ if(p!==lastPaint){
+  setVisible(bloom,1-dissolve)
+  if(bloom.inert!==(p>.17))bloom.inert=p>.17
+ }
  const ringX=mix(x, width*.5,arrival)
  const ringY=mix(y,height*dialY,arrival)
  const diameter=mix(mobile?Math.min(width*1.08,height*.54):Math.min(width*.57,height*.94),dialSize*1.33,arrival)
- const rotation=t*1.9+p*148+position*24
+ const rotation=p*148+position*24
  const ringScale=diameter/ringWidth
- engraving.style.transform='translate3d('+ringX+'px,'+ringY+'px,0) scale('+ringScale+') rotate('+rotation+'deg)'
- engraving.style.opacity=.49+.32*s
- engraving.classList.toggle('ink',p>.798)
+ if(reposicionar)engraving.style.transform='translate3d('+ringX+'px,'+ringY+'px,0) scale('+ringScale+') rotate('+rotation+'deg)'
+ if(p!==lastPaint){
+  engraving.style.opacity=.49+.32*s
+  engraving.classList.toggle('ink',p>.798)
+ }
+ if(reposicionar){
+  posicaoAnterior=position
+  olharX=moveX
+  olharY=moveY
+ }
  if(!reduced)desenharCena({w:width,h:height,escala:leve?1:devicePixelRatio,t,p,ringX,ringY,flight,unfold,moveX,moveY,position,leve,mobile})
  return {sceneX,sceneY,dialY}
 }
@@ -356,23 +369,23 @@ function tick(){
  pointer.classList.toggle('dragging',!!drag&&moved)
  if(painelGuia.open||dialog.open)return
  const p=animateScroll(now,dt)
- if(!shop.classList.contains('listing')||scrollY<length-2||autoScroll){
+ if(!shop.classList.contains('listing')||destinoRolagem<length-2||autoScroll){
   moveOrbit(dt)
   const listing=shop.classList.contains('listing')
   const show=between(p,.784,.958)
   const arrival=between(p,.57,.915)
   const unfold=between(p,.644,.983)
   if(!reduced||p!==lastPaint||wrap(position)!==current){
-   if(p!==lastPaint||t<1.65||scrub)paintText(t,p,show)
+   if(p!==lastPaint)paintText(p,show)
    const pose=paintScene(t,p,arrival,unfold)
    if(p>.02||lastPaint>.02||current<0)paintShop(t,p,arrival,unfold,show,pose)
    lastPaint=p
   }
-  if(listing&&scrollY<length-2)closeGridOnReturn()
+  if(listing&&destinoRolagem<length-2)closeGridOnReturn()
  if(!reduced||autoScroll)requisitar()
  }
 }
-window.addEventListener('scroll',requisitar,{passive:true})
+window.addEventListener('scroll',()=>{destinoRolagem=scrollY;requisitar()},{passive:true})
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
   cancelAnimationFrame(pendente)
@@ -511,8 +524,8 @@ $('#switch').onclick=()=>{
  const initial=photoBounds()
  changeView(show)
  window.scrollTo(0,length)
- scrollPos=length
- if(show)paintText(5,1,1)
+ scrollPos=destinoRolagem=length
+ if(show)paintText(1,1)
  if(reduced)return
  const final=photoBounds()
  const panel=show?$('#collection'):$('#theatre')

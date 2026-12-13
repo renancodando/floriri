@@ -99,14 +99,19 @@ function formarCorola(elemento,camadas=2) {
   elemento.append(grupo)
 }
 formarCorola($('.selo .corola'))
-formarCorola($('#pointer .corola'),3)
+function prepararPonteiro(evento){
+  if(evento.pointerType==='touch'||reduced)return
+  formarCorola($('#pointer .corola'),3)
+  window.removeEventListener('pointermove',prepararPonteiro)
+}
+window.addEventListener('pointermove',prepararPonteiro,{passive:true})
 
 // RNCWEB · Curva polar fechada. Duas linhas percorrem as pétalas em sentidos opostos.
 function matrizBordado() {
   const molde=document.createElement('template')
   const linha=[]
-  for(let passo=0;passo<160;passo++){
-    const angulo=passo*Math.PI/80
+  for(let passo=0;passo<96;passo++){
+    const angulo=passo*Math.PI/48
     const raio=19+3.4*Math.cos(8*angulo)
     linha.push((raio*Math.cos(angulo)).toFixed(2)+','+(raio*Math.sin(angulo)).toFixed(2))
   }

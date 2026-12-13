@@ -53,7 +53,7 @@ body.custom dialog #pointer{display:none!important}
 @media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5){
  #hero{left:7%;top:max(13%,calc(var(--head) + 14px))}
  #hero h1{font-size:min(16.5vw,8.05svh);margin-top:2svh;margin-bottom:.48em}
- #hero h1 span:nth-child(3){margin-left:1.04em}
+ #hero h1 span:nth-child(3){margin-left:.78em}
  #scroll,#scrub{font-size:clamp(8px,1.9vw,12px)}
  #scroll{background:transparent}
  #scroll span{width:33px;height:33px}
@@ -92,3 +92,25 @@ body.custom dialog #pointer{display:none!important}
  #scrub{font-size:9px}
 }
 @media(forced-colors:active){#hero h1 em{color:CanvasText}}
+
+@media(prefers-reduced-motion:no-preference){
+ #hero h1 span,#hero small,#atalhos{animation:receber .75s var(--ease) backwards}
+ #hero h1 span:first-child{animation-delay:55ms}
+ #hero h1 span:nth-child(2){animation-delay:110ms}
+ #hero h1 span:nth-child(3){animation-delay:165ms}
+ #atalhos{animation-delay:220ms}
+ @keyframes receber{from{translate:0 32%;rotate:2deg}to{translate:0 0;rotate:0deg}}
+}
+
+@media(prefers-reduced-motion:no-preference) {
+ #rings canvas{animation:girarGravura 189s linear infinite}
+ #bloom canvas{animation:brisa 10.7s ease-in-out infinite alternate}
+ @keyframes girarGravura{to{rotate:1turn}}
+ @keyframes brisa{
+  0%{transform:translateY(0) rotate(0)}
+  28%{transform:translateY(4px) rotate(1.2deg)}
+  73%{transform:translateY(-4px) rotate(-1deg)}
+  100%{transform:translateY(2px) rotate(.4deg)}
+ }
+ body:has(dialog[open]) :is(#rings,#bloom) canvas,#bloom.held canvas{animation-play-state:paused}
+}

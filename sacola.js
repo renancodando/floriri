@@ -76,7 +76,7 @@ function cartao(){
 function detail(i,tamanhoInicial=1,dedicatoria=''){
  if(shop.classList.contains('listing') && scrollY<length){
   window.scrollTo(0,length)
-  scrollPos=length
+  scrollPos=destinoRolagem=length
  }
  const source=$('#retrato .product')|| (shop.classList.contains('listing')?$('#grid button[data-i="'+i+'"] .product'):orbit[i])
  if(source&&!reduced)sourceBounds=source.getBoundingClientRect()
