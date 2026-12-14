@@ -1,0 +1,15 @@
+// RNCWEB · validação de catálogo público.
+window.RNCValidar=function(d,base,preview=false){
+ const txt=(v,n)=>typeof v==="string"?v.trim().replace(/[<>&"'\x60]/g,"").slice(0,n):"";
+ const id=v=>typeof v==="string"&&/^[a-z0-9-]{1,100}$/.test(v),num=v=>Number.isSafeInteger(v)&&v>=0&&v<=999999999;
+ const cor=(v,a)=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)?v:a;
+ const foto=v=>typeof v==="string"&&((preview&&v.length<650000&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v))||(v.length<2048&&/^https:\/\/[a-z0-9.-]+(?:\/[A-Za-z0-9_./%~?=+,:;@!-]*)?$/i.test(v)))?v:"";
+ if(!d||d.versao!==1||d.loja!==base.loja||!Array.isArray(d.produtos)||d.produtos.length>250)return base;
+ const c=d.config||{},b=base.config,config={nome:txt(c.nome,70)||b.nome,whatsapp:/^\d{10,15}$/.test(c.whatsapp||"")?c.whatsapp:b.whatsapp,chavePix:/^[A-Za-z0-9+@._-]{1,77}$/.test(c.chavePix||"")?c.chavePix:b.chavePix,titular:txt(c.titular,70)||b.titular,cidade:txt(c.cidade,40)||b.cidade,freteCentavos:c.freteCentavos===null?null:num(c.freteCentavos)?c.freteCentavos:b.freteCentavos};
+ const vistos=new Set(),imagens=new Set(base.produtos.map(p=>p.imagem)),cats=new Set(base.produtos.map(p=>p.categoria)),q=base.produtos[0].precos.length;
+ const produtos=d.produtos.flatMap(p=>{if(!p||!id(p.id)||vistos.has(p.id)||!Array.isArray(p.precos)||p.precos.length!==q||!p.precos.every(n=>num(n)&&n>0)||!txt(p.nome,100))return [];vistos.add(p.id);const orig=base.produtos.find(x=>x.id===p.id),imagem=imagens.has(p.imagem)?p.imagem:orig?.imagem||base.produtos[0].imagem;return [{id:p.id,nome:txt(p.nome,100),descricao:txt(p.descricao,500),categoria:cats.has(p.categoria)?p.categoria:orig?.categoria||base.produtos[0].categoria,precos:p.precos,imagem,foto:foto(p.foto),ativo:p.ativo!==false,fundo:cor(p.fundo,orig?.fundo||"#f2ced0"),cor:cor(p.cor,orig?.cor||"#9e1835"),tag:txt(p.tag,35),avif:base.produtos.some(x=>x.imagem===imagem&&x.avif)}];});
+ if(base.loja==="floriri"){const guia=produtos.find(p=>p.id==="carmim");if(guia)guia.ativo=true;else produtos.unshift(base.produtos.find(p=>p.id==="carmim"));}
+ return produtos.some(p=>p.ativo)?{versao:1,loja:base.loja,config,produtos}:base;
+};
+window.RNCCarregar=function(base,meta){window.RNCAdminBase=base;window.RNCAdminMeta=meta;const key="rnc-admin-draft:"+base.loja,cache="rnc-admin-cache:"+base.loja;let fallback=base;try{const c=JSON.parse(localStorage.getItem(cache)||"null");if(c)fallback=window.RNCValidar(c,base);}catch{}window.RNCAdmin=fallback; if(new URLSearchParams(location.search).get("rnc-preview")==="1"){try{const d=JSON.parse(localStorage.getItem(key)||"null");if(d){window.RNCAdmin=window.RNCValidar(d,base,true);window.RNCPronto=Promise.resolve(window.RNCAdmin);return;}}catch{}}
+ const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),1300);window.RNCPronto=fetch(meta.raw,{signal:ctrl.signal,credentials:"omit",cache:"no-cache",referrerPolicy:"no-referrer"}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{const x=window.RNCValidar(d,base);window.RNCAdmin=x;try{localStorage.setItem(cache,JSON.stringify(x));}catch{}return x;}).catch(()=>fallback).finally(()=>clearTimeout(t));};

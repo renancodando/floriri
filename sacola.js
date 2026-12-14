@@ -193,7 +193,7 @@ function bag(){
   $('#delivery').setAttribute('aria-pressed',!pickup)
   $('#pickup').classList.toggle('active',pickup)
   $('#delivery').classList.toggle('active',!pickup)
-  $('#shipping').textContent=pickup?'Retirada gratuita no ateliê':fee()===null?'Digite o CEP para simular o frete':'Frete simulado em São Paulo · R$ '+loja.frete
+  $('#shipping').textContent=pickup?'Retirada gratuita no ateliê':fee()===null?(/^[0-9]{8}$/.test(cep)?'Frete a confirmar':'Digite o CEP para simular o frete'):'Frete simulado em São Paulo · R$ '+loja.frete
   $('#review span').textContent=fee()===null?'Revisar · R$ '+subtotal()+' + frete':'Revisar pedido · R$ '+(subtotal()+fee())
   $('#error').hidden=true
  }
@@ -202,10 +202,10 @@ function bag(){
  $('#pickup').onclick=()=>{pickup=true;calculate()}
  calculate()
  $('#review').onclick=()=>{
-  if(fee()===null||!date||!day.checkValidity()){
-   $('#error').textContent=fee()===null?'Informe um CEP de oito dígitos.':'Escolha uma data a partir de hoje.'
+  if((!pickup&&!/^[0-9]{8}$/.test(cep))||!date||!day.checkValidity()){
+   $('#error').textContent=!pickup&&!/^[0-9]{8}$/.test(cep)?'Informe um CEP de oito dígitos.':'Escolha uma data a partir de hoje.'
    $('#error').hidden=false
-   ;(fee()===null?field:day).focus()
+   ;(!pickup&&!/^[0-9]{8}$/.test(cep)?field:day).focus()
    return
   }
   const entrega=(pickup?'Retirada':'Entrega no CEP '+field.value)+' em '+date.split('-').reverse().join('/')
@@ -214,8 +214,8 @@ function bag(){
    preco:'R$ '+p.price*p.qty,
    bilhete:p.msg?'Cartão '+p.paper+': '+p.msg:''
   }))
-  const frete='R$ '+fee()
-  const total='R$ '+(subtotal()+fee())
+  const frete=fee()===null?'a confirmar':'R$ '+fee()
+  const total=fee()===null?'a confirmar':'R$ '+(subtotal()+fee())
   const text=['Olá, Dália! Quero confirmar meu pedido.',
    ...itens.map(item=>item.nome+' · '+item.preco+(item.bilhete?'\n'+item.bilhete:'')),
    entrega,'Frete '+frete+' · Total '+total
@@ -247,6 +247,6 @@ function bag(){
   linha('Frete',frete)
   linha('Total',total)
   $('#edit').onclick=bag
-  const acao=$('dialog a'); acao.href='#'; acao.textContent='Finalizar pedido'; acao.onclick=async e=>{e.preventDefault(); try { const {abrirCheckout}=await import('./rnc-checkout.js'); abrirCheckout({texto:text,telefone:'5528992745086',centavos:Math.round((subtotal()+fee())*100),entrega:!pickup,dados:{cep:field.value,data:date}}); }catch(err){console.error(err); alert('Não foi possível abrir o checkout. Tente novamente.');}};
+  const acao=$('dialog a'); acao.href='#'; acao.textContent='Finalizar pedido'; acao.onclick=async e=>{e.preventDefault(); try { const {abrirCheckout}=await import('./rnc-checkout.js'); abrirCheckout({texto:text,telefone:loja.whatsapp,centavos:fee()===null?null:Math.round((subtotal()+fee())*100),entrega:!pickup,dados:{cep:field.value,data:date}}); }catch(err){console.error(err); alert('Não foi possível abrir o checkout. Tente novamente.');}};
  }
 }

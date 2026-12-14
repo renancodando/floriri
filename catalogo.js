@@ -21,11 +21,12 @@ const catalogo = [
   {id: 'bordeaux',nome:'Bordeaux', flores:'Anêmonas e rosas marfim', categoria:'Românticos', fundo:'#edd0d7', cor:'#5e1432', precos:[209,249,309]},
   {id: 'ceu',nome:'Céu', flores:'Hortênsias e margaridas', categoria:'Delicados', fundo:'#dae8ff', cor:'#5388c8', precos:[129,169,229]},
 ]
+if(window.RNCAdmin){const d=window.RNCAdmin;loja.whatsapp=d.config.whatsapp;loja.frete=d.config.freteCentavos===null?null:d.config.freteCentavos/100;catalogo.splice(0,catalogo.length,...d.produtos.filter(p=>p.ativo).map(p=>({id:p.id,nome:p.nome,flores:p.descricao,categoria:p.categoria,fundo:p.fundo,cor:p.cor,precos:p.precos.map(n=>n/100),imagem:p.imagem,foto:p.foto})));}
 const categorias = ['Todos', ...new Set(catalogo.map(item => item.categoria))]
 const numero = n => String(n).padStart(2,'0')
 function produto(i,adiar=false) {
- const {id, flores} = catalogo[i]
- return '<img class="product" draggable="false" loading="lazy" width="418" height="418" '+(adiar?'data-src':'src')+'="produtos/'+id+'.webp" alt="'+flores+'">'
+ const {id, flores, imagem, foto} = catalogo[i]
+ return '<img class="product" draggable="false" loading="lazy" width="418" height="418" '+(adiar?'data-src':'src')+'="'+(foto||'produtos/'+(imagem||id)+'.webp')+'" alt="'+flores+'">'
 }
 function linkPedido(texto) {
  return 'https://wa.me/'+loja.whatsapp+'?text='+encodeURIComponent(texto)
