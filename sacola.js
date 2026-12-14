@@ -247,6 +247,6 @@ function bag(){
   linha('Frete',frete)
   linha('Total',total)
   $('#edit').onclick=bag
-  $('dialog a').href=linkPedido(text)
+  const acao=$('dialog a'); acao.href='#'; acao.textContent='Finalizar pedido'; acao.onclick=async e=>{e.preventDefault(); try { const {abrirCheckout}=await import('./rnc-checkout.js'); abrirCheckout({texto:text,telefone:'5528992745086',centavos:Math.round((subtotal()+fee())*100),entrega:!pickup,dados:{cep:field.value,data:date}}); }catch(err){console.error(err); alert('Não foi possível abrir o checkout. Tente novamente.');}};
  }
 }
